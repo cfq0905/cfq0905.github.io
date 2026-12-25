@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chon Feng Qi</title>
+<meta name="description" content="Chon Feng Qi, IOAI 2026 bronze medalist from Penang, Malaysia. AI, robotics, projects and piano, with a 3D room to explore.">
+<meta property="og:title" content="Chon Feng Qi">
+<meta property="og:description" content="AI, robotics, projects and piano, with a 3D room to explore.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cf4119'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3EFQ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* sky and navy come from the portrait, the red from the rug and door in the room */
+:root{color-scheme:light;--sky:#9ccdec;--ink:#141b2d;--red:#cf4119;--tint:#eaf5fc;--mute:#4d5870;--pad:clamp(20px,5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:68px;background:var(--sky)}
+body{margin:0;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--red);color:#fff;font-weight:700;padding:10px 24px;border-radius:12px;min-height:50px;text-decoration:none;transition:background .2s}
+.btn:hover{background:#a93210}
+.btn.w{background:#fff;color:var(--ink)}.btn.w:hover{background:var(--tint)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity .8s}
+#stage.on{opacity:1}
+#stage canvas{display:block}
+.in-room #stage canvas{touch-action:none}
+#page{position:relative;z-index:1;padding-top:68px;transition:opacity .45s}
+#page.away{opacity:0;pointer-events:none}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);padding:0 var(--pad);height:68px;background:rgba(156,205,236,.995)}
+.bar b{font:700 20px Gabarito,sans-serif;margin-right:auto;white-space:nowrap}
+.bar a:not(.btn){text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
+.bar a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.bar .btn{min-height:44px;padding:8px 18px;white-space:nowrap}
+.hero{min-height:calc(100svh - 68px);display:flex;align-items:center;padding:0 var(--pad) 7vh}
+.hero h1{font-size:clamp(54px,7.8vw,124px);line-height:.92;letter-spacing:-.025em}
+.hero p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:19em;margin:24px 0 28px}
+.hero .go{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:860px){.bar a:not(.btn){display:none}}
+@media(max-aspect-ratio:1/1){.hero{align-items:flex-start;padding-top:5vh}.hero h1{font-size:clamp(50px,14.5vw,104px)}.hero p{margin:16px 0 20px;max-width:27em}.hero h1 br{display:none}}
+</style>
+<div id="stage" aria-hidden="true"></div>
+<div id="page">
+<header class="bar" id="top"><b>Chon Feng Qi</b><a href="#awards">Awards</a><a href="#projects">Projects</a><a href="#teaching">Teaching</a><a href="#music">Music</a><a href="#contact">Contact</a><a class="btn" href="#room">Enter 3D room</a></header>
+<section class="hero"><div>
+<h1>Chon<br> Feng Qi</h1>
+<p>Bronze medalist at the 2026 International Olympiad in Artificial Intelligence. I work on AI, teach robotics and play the piano in Penang, Malaysia.</p>
+<div class="go"><a class="btn" href="#room">Enter my 3D room</a><a class="btn w" href="#contact">Contact me</a></div>
+</div></section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:#fff}
+.about .pic{background:var(--sky);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
+.about .pic img{display:block;width:min(100%,560px);height:auto}
+.about .tx{padding:clamp(48px,7vw,104px) var(--pad) clamp(48px,6vw,88px) clamp(28px,5vw,84px);align-self:center}
+h2{font-size:clamp(36px,4.4vw,60px)}
+.about h2{margin-bottom:18px}
+.about .in{font-size:clamp(19px,1.7vw,23px);line-height:1.5;max-width:30em;margin-bottom:34px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin:0}
+.facts dt{font:700 19px/1.25 Gabarito,sans-serif}
+.facts dd{margin:4px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
+@media(max-width:860px){.about{grid-template-columns:1fr}.about .pic{padding-top:34px}.about .pic img{width:min(78%,380px)}.about .tx{padding:44px var(--pad) 54px}}
+@media(max-width:520px){.facts{grid-template-columns:1fr;gap:20px}}
+</style>
+<section class="about" id="about"><div class="pic"><img src="me.webp" width="776" height="974" alt="Portrait of Chon Feng Qi in a dark suit, white shirt and tie"></div>
+<div class="tx"><h2>About me</h2>
+<p class="in">I'm from Bayan Lepas, Penang, and I'm applying to study computer science and engineering.</p>
+<dl class="facts">
+<div><dt>INTI International College Penang</dt><dd>Cambridge A-Levels, Jan 2025 to Jun 2026. A* in Chemistry, Physics and Pure Mathematics, A in Further Mathematics.</dd></div>
+<div><dt>Han Chiang High School</dt><dd>IGCSE, Jan 2020 to Dec 2024.</dd></div>
+<div><dt>Code and AI</dt><dd>Python, C++, PyTorch, Streamlit</dd></div>
+<div><dt>Hardware</dt><dd>Arduino, Microbit, ESP32, 3D printing, LEGO robotics</dd></div>
+<div><dt>Courses</dt><dd>PyTorch for Deep Learning, Deep Learning and Machine Learning by DeepLearning.AI, Google AI Professional Certificate, Google Prompting Essentials, CS50’s Introduction to Programming with Python</dd></div>
+<div><dt>Languages</dt><dd>English, Chinese, Malay</dd></div>
+</dl></div></section>
+
+<style>
+.aw{background:var(--ink);color:#fff;padding:clamp(60px,8vw,120px) var(--pad)}
+.aw .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:center;margin:clamp(30px,4vw,52px) 0 clamp(36px,5vw,64px)}
+.aw .top svg{width:clamp(104px,15vw,210px);display:block}
+.aw .top h3{font-size:clamp(30px,5vw,72px);letter-spacing:-.02em}
+.aw .top p{font-size:clamp(17px,1.6vw,21px);color:#c9d5e6;margin-top:12px;max-width:34em}
+.mx{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.mx>li{display:contents}
+.mx>li>*{border-top:1px solid #35415c;padding:16px 10px 16px 0}
+.mx .y{border:0;color:#a9b8cf;font-weight:600;padding-block:0 12px}
+.mx h4{margin:0;font:600 19px/1.25 Gabarito,sans-serif}
+.mx h4 small{display:block;font:400 15px/1.4 Figtree,sans-serif;color:#a9b8cf}
+.mx span{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}
+.mx i{flex:none;width:18px;height:18px;border-radius:50%;margin-top:1px;background:var(--c)}
+.mx .g{--c:#f6c64a}.mx .s{--c:#cbd6e2}.mx .b{--c:#d78a4a}.mx .f i{background:none;border:3px solid var(--sky)}
+.aw .more{margin-top:30px;padding-top:26px;border-top:1px solid #35415c;color:#c9d5e6;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 40px;font-size:16px}
+.aw .more b{color:#fff;display:block}
+@media(max-width:800px){.mx{display:block}.mx .yr{display:none}.mx>li{display:flex;flex-wrap:wrap;gap:8px 22px;border-top:1px solid #35415c;padding:16px 0}.mx>li>*{border:0;padding:0}.mx h4{flex:1 0 100%}.mx span:empty{display:none}.mx span::after{content:attr(data-y);order:-1;color:#a9b8cf;font-weight:600}.mx span i{order:-2}}
+</style>
+<section class="aw" id="awards"><h2>Honors and awards</h2>
+<div class="top"><svg viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3bd86"/><stop offset=".5" stop-color="#c9773a"/><stop offset="1" stop-color="#8f4c1e"/></linearGradient></defs><path d="M38 0h46l34 84-36 16z" fill="#9ccdec"/><path d="M162 0h-46L82 84l36 16z" fill="#cf4119"/><circle cx="100" cy="164" r="84" fill="url(#m)"/><circle cx="100" cy="164" r="69" fill="none" stroke="#7d3f16" stroke-width="3"/><g stroke="#ffe7cd" stroke-width="5" fill="none"><path d="M64 140L100 164L64 190M136 140L100 164L136 190M64 140H136M64 190H136"/></g><g fill="#ffe7cd"><circle cx="64" cy="140" r="10"/><circle cx="64" cy="190" r="10"/><circle cx="136" cy="140" r="10"/><circle cx="136" cy="190" r="10"/><circle cx="100" cy="164" r="14"/></g></svg>
+<div><h3>Bronze Medal, IOAI 2026</h3><p>International Olympiad in Artificial Intelligence, representing Malaysia in Astana, Kazakhstan</p></div></div>
+<ul class="mx">
+<li class="yr" aria-hidden="true"><b class="y"></b><b class="y">2022</b><b class="y">2023</b><b class="y">2024</b><b class="y">2025</b><b class="y">2026</b></li>
+<li><h4>IOAI<small>International Olympiad in AI</small></h4><span></span><span></span><span></span><span class="f" data-y="2025"><i></i>National team selection finalist, ranked 7th</span><span class="b" data-y="2026"><i></i>Bronze</span></li>
+<li><h4>MAIO<small>Malaysia AI Olympiad</small></h4><span></span><span></span><span></span><span class="s" data-y="2025"><i></i>Silver</span><span class="s" data-y="2026"><i></i>Silver</span></li>
+<li><h4>MCC<small>Malaysia Computing Challenge</small></h4><span></span><span class="s" data-y="2023"><i></i>Silver</span><span class="g" data-y="2024"><i></i>Gold</span><span class="g" data-y="2025"><i></i>Gold</span><span></span></li>
+<li><h4>MCO<small>Malaysia Computing Olympiad</small></h4><span></span><span></span><span></span><span class="f" data-y="2025"><i></i>Finalist</span><span></span></li>
+<li><h4>USACO<small>USA Computing Olympiad</small></h4><span></span><span></span><span></span><span></span><span class="f" data-y="2026"><i></i>Silver division</span></li>
+<li><h4>FLL<small>FIRST LEGO League</small></h4><span class="s" data-y="2022"><i></i>Silver Champion’s Award, Malaysia</span><span class="s" data-y="2023"><i></i>2nd in Robot Design, Asia Pacific</span><span></span><span></span><span></span></li>
+</ul>
+<div class="more"><div><b>BEST! Anak Penang</b>2022 to 2024</div><div><b>Outstanding Performance Award</b>Academic and co-curricular excellence, 2024</div><div><b>Outstanding Technology Award</b>2023</div><div><b>School Scholarship</b>2020 and 2024</div><div><b>Asia-Pacific Olympiad of AI (APOAI)</b>Competitor</div></div>
+</section>
+
+<style>
+.pr{background:#fff;padding-top:clamp(60px,8vw,120px)}
+.pr>h2,.pr>p{padding:0 var(--pad)}
+.pr>p{color:var(--mute);margin:12px 0 clamp(30px,4vw,52px)}
+.pr article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}
+.pr article:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pr article:nth-of-type(even) .im{order:2}
+.pr .im{background:var(--f);display:grid;place-items:center;padding:clamp(14px,2.4vw,36px)}
+.pr img{display:block;width:min(100%,720px);height:auto}
+.pr .tx{align-self:center;padding:40px clamp(24px,5vw,84px)}
+.pr h3{font-size:clamp(28px,3.3vw,46px)}
+.pr .sub{font-weight:600;color:var(--red);margin:10px 0 16px;font-size:18px}
+.pr .tx p:last-child{max-width:33em}
+@media(max-width:800px){.pr article,.pr article:nth-of-type(even){grid-template-columns:1fr}.pr article:nth-of-type(even) .im{order:0}.pr .tx{padding:28px var(--pad) 46px}}
+</style>
+<section class="pr" id="projects"><h2>Projects</h2><p>The pictures are 3D models made for this website. You can walk up to them in the room.</p>
+<article><div class="im" style="--f:#141b2d"><img src="p1.webp" width="1200" height="860" loading="lazy" alt="3D model of an orange flight recorder with two tape reels"></div><div class="tx"><h3>Aviation Archaeology</h3><p class="sub">Flight-Recorder Restoration System</p><p>An audio restoration system designed to recover voice recordings from brittle, degraded flight-recorder tapes without damaging them. It removes heavy static and background noise, then transcribes pilot communications to help preserve aviation history.</p></div></article>
+<article><div class="im" style="--f:#9ccdec"><img src="p2.webp" width="1200" height="860" loading="lazy" alt="3D model of a car park where two drivers send each other messages"></div><div class="tx"><h3>Enhanced Penang Smart Parking</h3><p class="sub">Smart parking concept</p><p>A concept that tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.</p></div></article>
+<article><div class="im" style="--f:#eaf5fc"><img src="p3.webp" width="1200" height="860" loading="lazy" alt="3D model of a floating hexagonal platform with three vertical-axis turbines and a sail"></div><div class="tx"><h3>Zephrus</h3><p class="sub">Floating Offshore Hybrid Turbine</p><p>A floating design with three vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.</p></div></article>
+</section>
+
+<style>
+.te{background:var(--red);color:#fff;padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+.te :focus-visible{outline-color:#fff}
+.te article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:26px 0;border-top:2px solid rgba(255,255,255,.4)}
+.te article:first-child{border:0;padding-top:6px}
+.te h3{font-size:clamp(23px,2.3vw,32px)}
+.te time{font-weight:600;white-space:nowrap}
+.te p{grid-column:1/-1;max-width:42em}
+.te .o{font-weight:600;margin-bottom:6px}
+@media(max-width:860px){.te{grid-template-columns:1fr;gap:26px}}
+@media(max-width:520px){.te article{grid-template-columns:1fr}}
+</style>
+<section class="te" id="teaching"><h2>Leadership and teaching</h2><div>
+<article><h3>Robotics and Programming Teacher and Coach</h3><time>Jan 2025 to present</time><p class="o">Assassins Robotics, part-time</p><p>I teach robotics, Python, Arduino and Microbit to primary and secondary students, and coach students competing in the FIRST LEGO League Challenge in Malaysia.</p></article>
+<article><h3>Contributor, Testing Team and Author</h3><time>Aug 2026 to present</time><p class="o"><a href="https://aicc-official.org/" target="_blank" rel="noopener">AI Community Contest (AICC)</a></p><p>I write and test problems, and suggest improvements before release for a monthly IOAI-style contest run by IOAI alumni.</p></article>
+<article><h3>Team Leader and Programmer</h3><time>2022 and 2023</time><p class="o">FIRST LEGO League team, Han Chiang High School</p><p>We won the Silver Champion’s Award at FLL Malaysia in 2022, then placed 2nd in Robot Design and 4th in Robot Performance at the Asia Pacific Open Championship in Australia in 2023. I was also President of the school Robotics Club in 2023.</p></article>
+</div></section>
+
+<style>
+.mu{background:#0c0f18;color:#fff;padding-top:clamp(60px,8vw,120px)}
+.mu .hd{padding:0 var(--pad);display:flex;flex-wrap:wrap;gap:16px 30px;align-items:end;justify-content:space-between}
+.mu ul{list-style:none;margin:clamp(28px,4vw,48px) 0 clamp(34px,5vw,64px);padding:0 var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}
+.mu h3{font-size:clamp(23px,2.2vw,30px);margin-bottom:8px}
+.mu li p{color:#c3c9d8}
+.pk{position:relative;display:flex;height:clamp(170px,23vw,300px);background:#0c0f18;border-top:8px solid var(--red);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pk button{flex:1;border:0;border-radius:0 0 8px 8px;margin:0 1px;background:linear-gradient(#e9ecf2,#fff 14%);color:#69738a;font-weight:600;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;transform-origin:top;transition:transform .08s,background .08s}
+.pk button.on{background:var(--sky);transform:scaleY(.985)}
+.pk .k{position:absolute;top:0;height:60%;width:calc(100%/var(--n)*.58);margin:0;transform:translateX(-50%);background:linear-gradient(#0c0f18,#2b3247 92%,#0c0f18);z-index:1;padding:0;border-radius:0 0 6px 6px}
+.pk .k.on{background:var(--red);transform:translateX(-50%)}
+@media(max-width:800px){.mu ul{grid-template-columns:1fr;gap:22px}}
+</style>
+<section class="mu" id="music"><div class="hd"><h2>Music</h2><button class="btn w" id="play">Play a little tune</button></div>
+<ul><li><h3>ARSM Piano Diploma</h3><p>ABRSM, with Grade 8 Piano and Grade 8 Music Theory, both with Merit</p></li>
+<li><h3>1st place and Silver Award</h3><p>1st place, Pianist Class, Grand International Music Festival, Malaysia. Represented Malaysia in China and won a Silver Award, August 2026</p></li>
+<li><h3>School graduation song</h3><p>Co-composer, 2024. <a href="https://www.youtube.com/watch?v=rFDsq0wwylY" target="_blank" rel="noopener">Watch it on YouTube</a></p></li></ul>
+<div class="pk" id="pk" role="group" aria-label="Piano you can play"></div></section>
+
+<style>
+.ct{min-height:min(100svh,900px);display:flex;align-items:center;padding:60px var(--pad)}
+.ct h2{font-size:clamp(46px,6.4vw,96px);letter-spacing:-.02em;margin-bottom:22px}
+.ct ul{list-style:none;margin:0 0 30px;padding:0;font-size:clamp(17px,1.5vw,20px)}
+.ct li{padding:7px 0}.ct li b{display:inline-block;width:5.4em}
+.ct li a{text-underline-offset:4px;overflow-wrap:anywhere}
+@media(max-aspect-ratio:1/1){.ct{align-items:flex-start}}
+@media(max-width:520px){.ct li{padding:4px 0}.ct ul{margin-bottom:20px}.hero .btn{padding:8px 18px}}
+.no3d .ct{min-height:0}.no3d a[href="#room"]{display:none}
+</style>
+<section class="ct" id="contact"><div><h2>Say hello</h2><ul>
+<li><b>Email</b><a href="mailto:qfchon@gmail.com">qfchon@gmail.com</a></li>
+<li><b>LinkedIn</b><a href="https://www.linkedin.com/in/feng-qi-chon-785788365" target="_blank" rel="noopener">feng-qi-chon-785788365</a></li>
+<li><b>GitHub</b><a href="https://github.com/cfq0905" target="_blank" rel="noopener">cfq0905</a></li></ul>
+<a class="btn" href="#room">Enter my 3D room</a></div></section>
+</div>
+
+<style>
+/* the room */
+#ui{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#ui>*{pointer-events:auto}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;pointer-events:none!important}
+#hud a{pointer-events:auto;min-height:46px;box-shadow:0 6px 20px rgba(20,27,45,.18)}
+#count{background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
+#labels{position:absolute;inset:0;pointer-events:none!important}
+.lbl{position:absolute;left:0;top:0;background:#fff;color:var(--ink);font:600 15px Gabarito,sans-serif;padding:4px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,27,45,.2)}
+.lbl.done{background:var(--ink);color:#fff}
+#prompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);border:0;background:var(--red);color:#fff;font:600 18px Gabarito,sans-serif;padding:12px 24px;border-radius:12px;box-shadow:0 10px 28px rgba(20,27,45,.3);min-height:52px;white-space:nowrap}
+#prompt b{font-weight:600}
+#prompt i{font-style:normal;background:rgba(255,255,255,.25);border-radius:6px;padding:1px 8px;margin-left:10px;font-size:15px}
+#help{position:absolute;left:16px;bottom:14px;font-size:14px;font-weight:600;pointer-events:none}
+#toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-12px);background:var(--ink);color:#fff;font-weight:600;padding:12px 22px;border-radius:12px;opacity:0;transition:.35s;pointer-events:none!important;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#panel{position:absolute;top:76px;right:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:#fff;border-radius:18px;padding:28px;overflow:auto;box-shadow:0 24px 64px rgba(20,27,45,.32);transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+#panel.open{transform:none;visibility:visible}
+#panel h2{font-size:34px;margin:4px 48px 16px 0}
+#panel p{margin:0 0 14px}
+#panel .tag{color:var(--red);font-weight:600;font-size:16px;margin:0}
+#panel ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:14px}
+#panel li{display:flex;gap:12px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:6px}
+#panel small{display:block;color:var(--mute);font-size:15px;line-height:1.45}
+#panel .me{float:right;width:120px;background:var(--sky);border-radius:14px;margin:50px 0 10px 14px}
+#close{position:absolute;z-index:1;top:14px;right:14px;width:46px;height:46px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);font-size:26px;line-height:1}
+.keys{display:flex;gap:3px;margin:6px 0 16px}
+.keys button{flex:1;height:104px;border:1px solid #c5cfdd;border-radius:0 0 8px 8px;background:#fff;color:var(--mute);display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;font-weight:600;font-size:14px}
+.keys button.on{background:var(--sky)}
+.pills{display:grid;gap:10px}
+.pills a{background:var(--tint);padding:12px 16px;border-radius:12px;text-decoration:none;overflow-wrap:anywhere}
+.pills a:hover{background:#d5eaf7}
+.pills b{display:block}
+@media(max-width:640px){#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:62vh;padding:22px 20px;transform:translateY(calc(100% + 30px))}#help{display:none}#prompt{bottom:22px}}
+</style>
+<div id="ui" hidden>
+<div id="labels"></div>
+<div id="hud"><a class="btn w" href="#top">Back to page</a><div id="count">Explored 0/7</div></div>
+<p id="help">WASD or arrow keys to walk, E to open, Esc to leave</p>
+<button id="prompt" hidden></button>
+<div id="toast" role="status"></div>
+<aside id="panel" aria-live="polite"><button id="close" aria-label="Close panel">×</button><div id="pbody"></div></aside>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),page=$('#page'),ui=$('#ui');
+/* which part shows: #room is the 3D room, anything else is the page */
+let room=null,back=0,timer;
+const route=()=>{
+ const on=location.hash==='#room'&&!document.body.classList.contains('no3d');
+ if(on===room)return;
+ const first=room===null;room=on;clearTimeout(timer);
+ document.body.classList.toggle('in-room',on);
+ if(on){back=first?0:scrollY;page.classList.add('away');ui.hidden=false;timer=setTimeout(()=>{page.hidden=true;},first?0:450);}
+ else{page.hidden=false;ui.hidden=true;if(!first){const t=location.hash.length>1&&location.hash!=='#top'&&$(location.hash);t?t.scrollIntoView():scrollTo(0,back);}requestAnimationFrame(()=>page.classList.remove('away'));}
+ window.setRoom?.(on);
+};
+addEventListener('hashchange',route);route();
+/* the 3D view only draws while the hero or the contact section is on screen */
+const seen={};
+new IntersectionObserver(es=>es.forEach(e=>seen[e.target.className]=e.isIntersecting)).observe($('.hero'));
+new IntersectionObserver(es=>es.forEach(e=>seen[e.target.className]=e.isIntersecting)).observe($('.ct'));
+window.stageSeen=()=>seen.hero!==false||seen.ct;
+
+/* piano */
+let ac=null;
+const SEMI=[0,2,4,5,7,9,11],hz=s=>261.63*2**(s/12);
+const tone=f=>{try{
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+1.6);g.connect(ac.destination);
+ [[1,'triangle',1],[2,'sine',.3],[3,'sine',.1]].forEach(([k,ty,v])=>{const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.value=f*k;a.gain.value=v;o.connect(a);a.connect(g);o.start(t);o.stop(t+1.7);});
+}catch(e){}};
+window.playNote=i=>{tone(hz(SEMI[i%7]+12*(i/7|0)));window.onNote?.(i);};
+window.playTune=f=>[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0].forEach((n,k)=>{if(n>=0)setTimeout(()=>f(n),k*380);});
+const pk=$('#pk');
+const flash=b=>{b.classList.add('on');setTimeout(()=>b.classList.remove('on'),220);};
+const draw=()=>{
+ const n=innerWidth<700?8:15;if(pk.dataset.n==n)return;pk.dataset.n=n;pk.style.setProperty('--n',n);
+ let h='';for(let i=0;i<n;i++)h+=`<button data-s="${SEMI[i%7]+12*(i/7|0)}" data-i="${i}" tabindex="-1">${'CDEFGAB'[i%7]}</button>`;
+ for(let i=0;i<n-1;i++)if(![2,6].includes(i%7))h+=`<button class="k" style="left:${(i+1)/n*100}%" data-s="${SEMI[i%7]+1+12*(i/7|0)}" tabindex="-1" aria-label="${'CDEFGAB'[i%7]} sharp"></button>`;
+ pk.innerHTML=h;
+};
+draw();addEventListener('resize',draw);
+pk.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){flash(b);tone(hz(+b.dataset.s));}});
+$('#play').addEventListener('click',()=>playTune(i=>{const b=pk.querySelector(`[data-i="${i}"]`);if(b)flash(b);playNote(i);}));
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="room.js"></script>
+</body>
+</html>
