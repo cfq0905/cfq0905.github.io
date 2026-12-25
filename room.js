@@ -47,7 +47,12 @@ scene.background=new THREE.Color(SKY);
 const cam=new THREE.PerspectiveCamera(38,1,1,160);
 const OFF=new THREE.Vector3(9,11,9);
 let zoom=1;
-const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();zoom=w/h<.8?1.6:w/h<1.2?1.25:1;};
+/* userZoom is set by the visitor, 1 is the normal view, smaller is closer */
+const ZMIN=.38;let ZMAX=1.9,userZoom=1;
+const setZoom=z=>{userZoom=Math.max(ZMIN,Math.min(ZMAX,z));$('#zin').disabled=userZoom<=ZMIN;$('#zout').disabled=userZoom>=ZMAX;};
+const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();zoom=w/h<.8?1.6:w/h<1.2?1.25:1;
+ /* narrow screens may go further out, so the whole room still fits */
+ ZMAX=Math.max(1.9,2.15/(w/h)/zoom);setZoom(userZoom);};
 size();addEventListener('resize',size);
 
 scene.add(new THREE.HemisphereLight('#ffffff','#a9bccb',.72));
@@ -253,7 +258,7 @@ let greeted=false;
 window.setRoom=on=>{
  introOn=!on;target=null;pending=null;closeP();
  rings.forEach(r=>r.visible=on);
- if(on&&!greeted){greeted=true;setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tap the floor to walk, or tap any object':'Walk to a glowing ring, then press E'),900);}
+ if(on&&!greeted){greeted=true;setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tap the floor or an object to walk, pinch to zoom':'Walk to a glowing ring, then press E'),900);}
 };
 
 /* keyboard */
@@ -270,6 +275,9 @@ addEventListener('keydown',e=>{
  }
  if(map[k]){K[map[k]]=true;e.preventDefault();}
  if((k==='e'||((k==='enter'||k===' ')&&!onBtn))){e.preventDefault();if(near!==null)openP(near);}
+ if(k==='+'||k==='=')setZoom(userZoom/1.2);
+ if(k==='-'||k==='_')setZoom(userZoom*1.2);
+ if(k==='0')setZoom(1);
  if(k==='escape')location.hash='top';
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(map[k])K[map[k]]=false;});
@@ -278,8 +286,32 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;});
 /* click / tap to walk */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
 const go=(x,z,i)=>{target={x,z};pending=i;stuck=0;mk.position.set(x,.09,z);mk.scale.set(1,1,1);mk.material.opacity=.9;};
+/* zoom: buttons, mouse wheel or trackpad, and two fingers */
+$('#zin').addEventListener('click',()=>setZoom(userZoom/1.3));
+$('#zout').addEventListener('click',()=>setZoom(userZoom*1.3));
+R.domElement.addEventListener('wheel',e=>{
+ if(introOn)return;
+ e.preventDefault();
+ const d=e.deltaY*(e.deltaMode===1?16:1);
+ setZoom(userZoom*Math.exp(Math.max(-150,Math.min(150,d))*(e.ctrlKey?.01:.0014)));
+},{passive:false});
+const touches=new Map();let pinch=null;
+const spread=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
+addEventListener('pointermove',e=>{
+ if(!touches.has(e.pointerId))return;
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&touches.size===2)setZoom(pinch.zoom*pinch.spread/spread());
+});
+const lift=e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 R.domElement.addEventListener('pointerdown',e=>{
  if(introOn)return;
+ if(e.pointerType==='touch'){
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  /* a second finger means zoom, so forget the walk that the first finger started */
+  if(touches.size===2){pinch={zoom:userZoom,spread:spread()};target=null;pending=null;mk.material.opacity=0;}
+  if(touches.size>1)return;
+ }
  if(open!==null){closeP();return;}
  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
  ray.setFromCamera(ndc,cam);
@@ -288,10 +320,13 @@ R.domElement.addEventListener('pointerdown',e=>{
  if(ray.ray.intersectPlane(plane,hit))go(Math.max(-6.3,Math.min(6.5,hit.x)),Math.max(-6.3,Math.min(6.5,hit.z)),null);
 });
 
+/* measure the labels again once the fonts have loaded */
+if(document.fonts)document.fonts.ready.then(()=>{lbls[0].w=0;});
+
 /* loop */
 const F=new THREE.Vector3(-1,0,-1).normalize(),RT=new THREE.Vector3(1,0,-1).normalize();
 const mv=new THREE.Vector3(),want=new THREE.Vector3(),pv=new THREE.Vector3(),look=new THREE.Vector3(1,.8,2);
-const camR=new THREE.Vector3().copy(P.position).addScaledVector(OFF,zoom),camP=new THREE.Vector3(),mid=new THREE.Vector3(0,.4,0),lk=new THREE.Vector3();
+const camR=new THREE.Vector3().copy(P.position).addScaledVector(OFF,zoom),camP=new THREE.Vector3(),foc=new THREE.Vector3(),mid=new THREE.Vector3(0,.4,0),lk=new THREE.Vector3();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let m=introOn?0:1,wait=1;
 const clock=new THREE.Clock();
@@ -340,9 +375,11 @@ const step=()=>{
  scrM.emissiveIntensity=.55+Math.sin(t*2)*.1;
  wk.forEach((k,i)=>{if(wkT[i]>0){wkT[i]-=dt;k.position.y=.99;}else k.position.y=1.02;});
 
- want.copy(P.position).addScaledVector(OFF,zoom);
+ /* zooming out moves the view from the robot towards the middle of the room */
+ foc.copy(P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));
+ want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  camR.lerp(want,1-Math.exp(-dt*4));
- look.lerp(pv.set(P.position.x,.8,P.position.z),1-Math.exp(-dt*6));
+ look.lerp(pv.set(foc.x,.8,foc.z),1-Math.exp(-dt*6));
  {const w=innerWidth,h=innerHeight,A=w/h,wide=A>1,e=m*m*(3-2*m);
  const D=Math.max(20/((wide?.57:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
  camP.set(Math.cos(a)*.8,.6,Math.sin(a)*.8).multiplyScalar(D);
@@ -350,6 +387,10 @@ const step=()=>{
  cam.setViewOffset(w,h,wide?-w*.215*(1-e):0,(wide?-.03:-.21)*h*(1-e),w,h);}
  LB.style.opacity=m;
 
+ /* small labels when a narrow screen shows the whole room */
+ const tiny=innerWidth<=640&&userZoom>1.25;
+ if(tiny!==LB.classList.contains('tiny')||!lbls[0].w){LB.classList.toggle('tiny',tiny);lbls.forEach(el=>{el.style.display='';el.w=el.offsetWidth;el.h=el.offsetHeight;});}
+ const shown=[];
  S.forEach((s,i)=>{
   pv.set(s.lbl[0],s.lbl[1],s.lbl[2]).project(cam);
   const el=lbls[i];
@@ -357,7 +398,13 @@ const step=()=>{
   /* hide labels that would sit on the title or the buttons */
   if(pv.z>1||(ly<125&&(lx<Math.min(300,innerWidth*.6)||lx>innerWidth-170))){el.style.display='none';return;}
   el.style.display='';
-  el.style.transform=`translate(${lx}px,${ly}px) translate(-50%,-100%)`;
+  shown.push({el,x:lx,y:ly,y0:ly});
+ });
+ /* the lowest label stays, any label it would cover slides up above it */
+ shown.sort((p,q)=>q.y0-p.y0).forEach((p,i)=>{
+  for(let j=0;j<i;j++){const q=shown[j];if(Math.abs(p.x-q.x)<(p.el.w+q.el.w)/2+4&&Math.abs(p.y-q.y)<p.el.h+3){p.y=q.y-p.el.h-3;j=-1;}}
+  p.el.up=(p.el.up||0)+((p.y0-p.y)-(p.el.up||0))*Math.min(1,dt*10);
+  p.el.style.transform=`translate(${p.x}px,${p.y0-p.el.up}px) translate(-50%,-100%)`;
  });
 
  R.render(scene,cam);

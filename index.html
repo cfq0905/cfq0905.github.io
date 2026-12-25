@@ -211,11 +211,16 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 #count{background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
 #labels{position:absolute;inset:0;pointer-events:none!important}
 .lbl{position:absolute;left:0;top:0;background:#fff;color:var(--ink);font:600 15px Gabarito,sans-serif;padding:4px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,27,45,.2)}
+.tiny .lbl{font-size:12px;padding:2px 7px;border-radius:6px}
 .lbl.done{background:var(--ink);color:#fff}
 #prompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);border:0;background:var(--red);color:#fff;font:600 18px Gabarito,sans-serif;padding:12px 24px;border-radius:12px;box-shadow:0 10px 28px rgba(20,27,45,.3);min-height:52px;white-space:nowrap}
 #prompt b{font-weight:600}
 #prompt i{font-style:normal;background:rgba(255,255,255,.25);border-radius:6px;padding:1px 8px;margin-left:10px;font-size:15px}
-#help{position:absolute;left:16px;bottom:14px;font-size:14px;font-weight:600;pointer-events:none}
+#help{position:absolute;left:16px;bottom:16px;font-size:14px;font-weight:600;pointer-events:none;background:rgba(255,255,255,.88);padding:8px 14px;border-radius:10px}
+#zoom{position:absolute;right:16px;bottom:16px;display:grid;gap:8px}
+#zoom button{width:50px;height:50px;border:0;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,27,45,.18);touch-action:manipulation}
+#zoom button:hover{background:var(--tint)}
+#zoom button:disabled{color:#a3adbd;cursor:default}
 #toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-12px);background:var(--ink);color:#fff;font-weight:600;padding:12px 22px;border-radius:12px;opacity:0;transition:.35s;pointer-events:none!important;text-align:center;width:max-content;max-width:calc(100% - 32px)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #panel{position:absolute;top:76px;right:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:#fff;border-radius:18px;padding:28px;overflow:auto;box-shadow:0 24px 64px rgba(20,27,45,.32);transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
@@ -241,7 +246,8 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 <div id="ui" hidden>
 <div id="labels"></div>
 <div id="hud"><a class="btn w" href="#top">Back to page</a><div id="count">Explored 0/7</div></div>
-<p id="help">WASD or arrow keys to walk, E to open, Esc to leave</p>
+<p id="help">WASD or arrow keys to walk, E to open, scroll to zoom, Esc to leave</p>
+<div id="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M11 4v14M4 11h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 11h14"/></svg></button></div>
 <button id="prompt" hidden></button>
 <div id="toast" role="status"></div>
 <aside id="panel" aria-live="polite"><button id="close" aria-label="Close panel">×</button><div id="pbody"></div></aside>
