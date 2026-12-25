@@ -7,7 +7,6 @@ const out=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 /* one copy of the CV, used by both the room and the page view */
 const CV={
  projects:[
-  ['Aviation Archaeology','Flight-Recorder Restoration System','Audio restoration system designed to recover voice recordings from brittle, degraded flight-recorder tapes without damaging them. It removes heavy static and background noise, then transcribes pilot communications to help preserve aviation history.','#ff8a3d'],
   ['Enhanced Penang Smart Parking','Smart parking concept','Tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.','#4d8fd6'],
   ['Zephrus','Floating Offshore Hybrid Turbine','Floating design with three vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.','#3ec6b8']],
  awards:[
@@ -33,7 +32,7 @@ const S=[
 {id:'ai',name:'AI lab',spot:[-3.6,-4.5],lbl:[-4,2.4,-6],html:`<p class="tag">Desk, AI lab</p><h2>AI olympiads and contests</h2><ul>${li('Bronze Medal, IOAI 2026','International Olympiad in Artificial Intelligence, representing Malaysia in Astana, Kazakhstan',bronze)}${aw(0)}${aw(1)}${aw(2)}${li(out(LINK.aicc,'AI Community Contest (AICC)'),'Contributor, Testing Team and Author, Aug 2026 to present. I write and test problems for this monthly IOAI-style contest.')}${li('Code','Python, C++, PyTorch, Streamlit',teal)}${li('Courses',CV.courses,teal)}</ul>`},
 {id:'music',name:'Music',spot:[2,-3.9],lbl:[2,2.2,-6.3],html:`<p class="tag">Piano, music</p><h2>The other keyboard</h2><ul>${li('ARSM Piano Diploma','ABRSM')}${li('Grade 8 Piano and Grade 8 Music Theory','Both with Merit')}${li('1st place, Pianist Class','Grand International Music Festival, Malaysia',gold)}${li('Silver Award','Represented Malaysia in China, August 2026',silver)}${li('Co-composer, school graduation song','2024. '+out(LINK.song,'Watch it on YouTube'))}</ul><p><strong>Try it:</strong> tap the keys or press A to K.</p><div class="keys">${'ASDFGHJK'.split('').map((k,i)=>`<button data-n="${i}" aria-label="Note ${i+1}">${k}</button>`).join('')}</div><button class="btn" id="tune">Play a little tune</button>`},
 {id:'robot',name:'Robotics',spot:[-5,2],lbl:[-6.2,2.5,2],html:`<p class="tag">Workbench, robotics</p><h2>Built, tested, rebuilt</h2><ul>${li('Team Leader and Programmer','FIRST LEGO League team, Han Chiang High School')}${li('Silver Champion’s Award','FLL Malaysia, 2022',silver)}${li('2nd in Robot Design, 4th in Robot Performance','Asia Pacific Open Championship, Australia, 2023',silver)}${li('President, school Robotics Club','2023')}${li('Teacher and Coach, Assassins Robotics','Part-time, Jan 2025 to present. I teach robotics, Python, Arduino and Microbit, and coach students for the FIRST LEGO League Challenge.')}${li('Hardware','Arduino, Microbit, ESP32, 3D printing, LEGO robotics',teal)}</ul><button class="btn" id="wake">Wake the robot</button>`},
-{id:'projects',name:'Projects',spot:[3.1,4.7],lbl:[5.1,2.5,4.8],html:`<p class="tag">Model table, projects</p><h2>Three ideas in miniature</h2><ul>${CV.projects.map(p=>`<li><span class="dot" style="background:${p[3]}"></span><div><strong>${p[0]}</strong><small>${p[1]}</small>${p[2]}</div></li>`).join('')}</ul>`},
+{id:'projects',name:'Projects',spot:[3.1,4.7],lbl:[5.1,2.5,4.8],html:`<p class="tag">Model table, projects</p><h2>Two ideas in miniature</h2><ul>${CV.projects.map(p=>`<li><span class="dot" style="background:${p[3]}"></span><div><strong>${p[0]}</strong><small>${p[1]}</small>${p[2]}</div></li>`).join('')}</ul>`},
 {id:'trophy',name:'Trophies',spot:[-5.2,5],lbl:[-6.5,3.2,5],html:`<p class="tag">Shelf, awards</p><h2>The contest shelf</h2><ul>${li('Bronze Medal, IOAI 2026','Representing Malaysia',bronze)}${[0,3,4,5,6,7].map(aw).join('')}</ul>`},
 {id:'contact',name:'Contact',spot:[5.6,-5.4],lbl:[5.6,3.4,-6.8],html:`<p class="tag">Door, contact</p><h2>Knock knock</h2><p>Want to talk about robots, AI or music? Find me here:</p><div class="pills"><a href="mailto:qfchon@gmail.com"><b>Email</b>qfchon@gmail.com</a><a href="${LINK.li}" target="_blank" rel="noopener"><b>LinkedIn</b>feng-qi-chon-785788365</a><a href="${LINK.gh}" target="_blank" rel="noopener"><b>GitHub</b>cfq0905</a></div>`}
 ];
@@ -136,19 +135,7 @@ cyl(.015,.015,.2,'#555555',0,.28,0,hd);
 const antM=M('#ff4d4d',{emissive:'#ff4d4d',emissiveIntensity:1});
 ball(.05,antM,0,.5,0,hd);
 
-/* the three project models, used on the table and for the pictures on the page */
-const recorder=()=>{const g=new THREE.Group();
- box(1.2,.62,.8,'#f0562a',0,0,0,g);box(1.215,.06,.815,'#ffffff',0,.1,0,g);box(1.215,.06,.815,'#ffffff',0,.46,0,g);
- box(1.26,.05,.86,'#c93f19',0,-.02,0,g);
- const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#141b2d';q.fillRect(0,0,512,128);q.fillStyle='#fff';q.font='700 50px Gabarito,Arial,sans-serif';q.textAlign='center';q.fillText('FLIGHT RECORDER',256,82);
- const pl=put(new THREE.PlaneGeometry(.8,.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),0,.31,.412,g);pl.castShadow=false;
- box(1.05,.03,.66,'#141b2d',0,.62,0,g);
- const reels=[-.27,.27].map(x=>{const r=new THREE.Group();r.position.set(x,.65,-.03);g.add(r);
-  cyl(.235,.235,.03,'#dfe6ec',0,0,0,r);cyl(.17,.17,.05,'#5a3626',0,.02,0,r);cyl(.06,.06,.08,'#ffffff',0,.03,0,r);
-  for(let k=0;k<3;k++){const b=box(.05,.02,.44,'#dfe6ec',0,.065,0,r);b.rotation.y=k*Math.PI/3;}return r;});
- box(.5,.05,.012,'#5a3626',0,.67,.17,g);box(.14,.09,.07,'#cfd8dc',0,.65,.2,g);
- const h=put(new THREE.TorusGeometry(.13,.025,8,20,Math.PI),M('#cfd8dc'),.61,.24,0,g);h.rotation.z=-Math.PI/2;
- g.tick=(t,dt)=>reels.forEach(r=>r.rotation.y+=dt*1.4);return g;};
+/* the two project models on the table */
 const parking=()=>{const g=new THREE.Group();
  box(1.6,.06,1.5,'#66758a',0,0,0,g);box(1.6,.1,.2,'#7dbb74',0,0,-.68,g);
  [-.6,-.2,.2,.6].forEach(x=>box(.025,.01,.55,'#ffffff',x,.06,-.28,g));
@@ -166,23 +153,27 @@ const parking=()=>{const g=new THREE.Group();
  cyl(.018,.018,.55,'#e9eef2',-.72,.06,.12,g);{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#2f7fd1';q.fillRect(0,0,128,128);q.fillStyle='#fff';q.font='700 104px Gabarito,Arial,sans-serif';q.textAlign='center';q.fillText('P',64,101);const a=new THREE.Group();a.position.set(-.705,.5,.142);a.rotation.y=Math.PI/4.5;g.add(a);box(.26,.26,.03,'#2f7fd1',0,0,0,a);put(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),0,.13,.017,a).castShadow=false;}
  [-.55,.1,.62].forEach((x,i)=>{cyl(.025,.03,.14,'#7a5136',x,.1,-.69,g);ball(.12,i%2?'#5da862':'#4b9457',x,.33,-.69,g);});
  g.tick=t=>{const z=-.28+.58*(.5+.5*Math.cos(t*.8));mv.position.z=z;b2.position.z=z;b1.position.y=.52+Math.sin(t*2)*.015;b2.position.y=.52+Math.sin(t*2+1)*.015;};return g;};
-const zephrus=()=>{const g=new THREE.Group();
- box(1.6,.14,1.5,'#2a86b8',0,-.04,0,g);
- [[-.5,.55,.3],[.45,.6,.36],[.55,-.5,.28],[-.6,-.35,.24],[-.1,-.66,.3]].forEach(([x,z,w])=>box(w,.012,.025,'#d6f0fb',x,.1,z,g));
- const f=new THREE.Group();f.position.y=.1;g.add(f);
- cyl(.56,.46,.13,'#f4f7fa',0,0,0,f,6);cyl(.5,.5,.02,'#ffd35c',0,.13,0,f,6);cyl(.14,.14,.12,'#141b2d',0,.14,0,f,6);
- const T=[0,1,2].map(i=>{const a=i*Math.PI*2/3,r=new THREE.Group();r.position.set(Math.sin(a)*.32,.14,Math.cos(a)*.32);f.add(r);
-  cyl(.016,.016,.78,'#8fa0b2',0,0,0,r);
-  for(let k=0;k<3;k++){const q=new THREE.PlaneGeometry(.085,.56,1,24),v=q.attributes.position;for(let n=0;n<v.count;n++){const y=v.getY(n),b=k*Math.PI*2/3+(y+.28)*2.4,o=v.getX(n);v.setXYZ(n,Math.sin(b)*.12+Math.cos(b)*o,y,Math.cos(b)*.12-Math.sin(b)*o);}q.computeVertexNormals();put(q,M('#f0562a',{side:THREE.DoubleSide}),0,.38,0,r);}
-  cyl(.13,.13,.012,'#ffffff',0,.09,0,r);cyl(.13,.13,.012,'#ffffff',0,.66,0,r);return r;});
- cyl(.5,.5,.05,'#ffffff',0,.92,0,f,3);
- const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.42,0);sh.quadraticCurveTo(.3,.4,0,.62);
- const sl=put(new THREE.ShapeGeometry(sh),M('#ffd35c',{side:THREE.DoubleSide}),0,1.02,0,f);cyl(.014,.014,.7,'#8fa0b2',0,.97,0,f);
- g.tick=(t,dt)=>{T.forEach((r,i)=>r.rotation.y+=dt*(2+i*.5));f.position.y=.1+Math.sin(t*1.5)*.015;f.rotation.z=Math.sin(t)*.025;sl.rotation.y=.5+Math.sin(t*.5)*.3;};return g;};
+/* Zephrus: three wind turbines on arms, a hexagonal frame at the waterline, six turbines underneath */
+const beam=(a,b,r,g)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=put(new THREE.CylinderGeometry(r,r,A.distanceTo(B),10),M('#d98a2b'),0,0,0,g);
+ o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());return o;};
+const rotor=(x,y,z,g)=>{const r=new THREE.Group();r.position.set(x,y,z);g.add(r);cyl(.01,.01,.26,'#1b1b1f',0,0,0,r,8);
+ ['#c58ad6','#6fcf8e','#d8c25a'].forEach((c,k)=>{const q=new THREE.PlaneGeometry(.04,.24,1,16),v=q.attributes.position;
+  for(let n=0;n<v.count;n++){const h=v.getY(n),b=k*Math.PI*2/3+(h+.12)*7,o=v.getX(n);v.setXYZ(n,Math.sin(b)*.075+Math.cos(b)*o,h,Math.cos(b)*.075-Math.sin(b)*o);}
+  q.computeVertexNormals();put(q,M(c,{side:THREE.DoubleSide}),0,.13,0,r);});return r;};
+const zephrus=()=>{const g=new THREE.Group(),f=new THREE.Group(),pale='#e6e9eb',T=[];g.add(f);
+ const sea=put(new THREE.BoxGeometry(1.6,.4,1.5),M('#2a86b8',{transparent:true,opacity:.38,depthWrite:false}),0,.2,0,g);sea.castShadow=false;
+ const ring=[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return [Math.sin(a)*.56,Math.cos(a)*.56];});
+ ring.forEach(([x,z],i)=>{const [u,w]=ring[(i+1)%6];
+  beam([x,.5,z],[u,.5,w],.018,f);beam([x,.42,z],[u,.42,w],.018,f);beam([0,.46,0],[x,.46,z],.018,f);
+  cyl(.05,.05,.2,pale,x,.38,z,f,16);cyl(.03,.03,.02,'#3ec6b8',x,.58,z,f,12);cyl(.085,.06,.07,pale,x,.33,z,f,16);T.push(rotor(x,.07,z,f));});
+ cyl(.07,.07,.14,pale,0,.4,0,f);cyl(.06,.06,.4,'#d98a2b',0,.54,0,f);cyl(.07,.07,.24,pale,0,.94,0,f);
+ [0,1,2].forEach(i=>{const a=i*Math.PI*2/3+.5,x=Math.sin(a)*.46,z=Math.cos(a)*.46;
+  beam([0,1.12,0],[x,1.16,z],.016,f);beam([0,1.02,0],[x,1.06,z],.016,f);cyl(.045,.045,.2,pale,x,1.02,z,f,16);T.push(rotor(x,1.22,z,f));});
+ g.tick=(t,dt)=>{T.forEach((r,i)=>r.rotation.y+=dt*(i<6?1.6:3));f.position.y=Math.sin(t*1.5)*.012;f.rotation.z=Math.sin(t)*.015;};return g;};
 cur='projects';
 box(3.1,.1,1.7,'#fbf7ef',5.15,.7,4.8);
 [[3.75,4.1],[6.55,4.1],[3.75,5.5],[6.55,5.5]].forEach(([x,z])=>box(.12,.7,.12,'#8c5a3c',x,0,z));
-const models=[[recorder,4.18,.66],[parking,5.17,.62],[zephrus,6.2,.6]].map(([f,x,k])=>{const g=f();g.position.set(x,.8,4.8);g.scale.setScalar(k);scene.add(g);return g;});
+const models=[[parking,4.42,.8],[zephrus,5.92,.8]].map(([f,x,k])=>{const g=f();g.position.set(x,.8,4.8);g.scale.setScalar(k);scene.add(g);return g;});
 
 /* trophy shelf */
 cur='trophy';
@@ -254,7 +245,7 @@ const openP=i=>{
  const wb=$('#wake');if(wb)wb.addEventListener('click',()=>{spin=1.6;});
  $('#close').focus({preventScroll:true});
 };
-const closeP=()=>{panel.classList.remove('open');open=null;updPrompt();};
+const closeP=()=>{window.stopTune();panel.classList.remove('open');open=null;updPrompt();};
 $('#close').addEventListener('click',closeP);
 prompt.addEventListener('click',()=>{if(near!==null)openP(near);});
 /* page view or room: the page script calls this on every switch */
@@ -374,7 +365,7 @@ const step=()=>{
 };
 window.setRoom(!introOn);
 step();
-window.room3D={THREE,build:[recorder,parking,zephrus]};
+window.room3D={THREE,build:[parking,zephrus]};
 };
 
 try{if(!window.THREE)throw new Error('no three');run(window.THREE);}catch(e){console.error(e);document.body.classList.add('no3d');}
