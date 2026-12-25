@@ -8,11 +8,11 @@ const out=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const CV={
  projects:[
   ['Enhanced Penang Smart Parking','Smart parking concept','Tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.','#4d8fd6'],
-  ['Zephrus','Floating Offshore Hybrid Turbine','Floating design with three vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.','#3ec6b8']],
+  ['Zephrus','Floating Offshore Hybrid Turbine','Floating design with vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.','#3ec6b8']],
  awards:[
   ['Malaysia AI Olympiad (MAIO)','Silver Medal, 2025 and 2026','#b9c3ca'],
   ['IOAI 2025 Malaysian national team selection','Finalist, ranked 7th nationally','#3ec6b8'],
-  ['Asia-Pacific Olympiad of AI (APOAI)','Competitor','#3ec6b8'],
+  ['Asia-Pacific Olympiad of AI (APOAI)','Competitor, 2026','#3ec6b8'],
   ['Malaysia Computing Challenge (MCC)','Gold Medal, 2024 and 2025, Silver Medal, 2023','#f5c542'],
   ['Malaysia Computing Olympiad (MCO)','Finalist, 2025','#3ec6b8'],
   ['USA Computing Olympiad (USACO)','Reached Silver division, 2026','#b9c3ca'],
