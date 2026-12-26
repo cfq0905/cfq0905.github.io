@@ -75,8 +75,8 @@ const ball=(r,c,x,y,z,par)=>put(new THREE.SphereGeometry(r,22,16),mat(c),x,y,z,p
 /* room shell */
 box(14,.3,14,'#d9a066',0,-.3,0);
 for(let i=-6;i<=6;i++)box(.04,.01,14,'#c48a52',i,0,0);
-box(14.3,4,.3,'#3b5878',0,-.3,-7.15);
-box(.3,4,14.3,'#34506e',-7.15,-.3,-.15);
+box(14.3,4.6,.3,'#3b5878',0,-.3,-7.15);
+box(.3,4.6,14.3,'#34506e',-7.15,-.3,-.15);
 box(14,.25,.1,'#f2e6d0',0,0,-6.95);
 box(.1,.25,14,'#f2e6d0',-6.95,0,0);
 /* window above the piano */
@@ -389,12 +389,12 @@ const step=()=>{
  foc.copy(P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));
  want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  camR.lerp(want,1-Math.exp(-dt*4));
- look.lerp(pv.set(foc.x,.8,foc.z),1-Math.exp(-dt*6));
+ look.lerp(pv.set(foc.x,.8+Math.max(0,Math.min(.9,userZoom-1))*2.4,foc.z),1-Math.exp(-dt*6));
  {const w=innerWidth,h=innerHeight,A=w/h,wide=A>1,e=m*m*(3-2*m);
- const D=Math.max(20/((wide?.57:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
+ const D=Math.max(20/((wide?.53:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
  camP.set(Math.cos(a)*.8,.6,Math.sin(a)*.8).multiplyScalar(D);
  cam.position.lerpVectors(camP,camR,e);cam.lookAt(lk.lerpVectors(mid,look,e));
- cam.setViewOffset(w,h,wide?-w*.215*(1-e):0,(wide?-.03:-.21)*h*(1-e),w,h);}
+ cam.setViewOffset(w,h,wide?-w*.205*(1-e):0,(wide?-.03:-.21)*h*(1-e),w,h);}
  LB.style.opacity=m;
 
  /* small labels when a narrow screen shows the whole room */
@@ -423,7 +423,7 @@ const step=()=>{
  if(window.room3D.draw)window.room3D.draw(t,dt);else R.render(scene,cam);
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
-window.room3D={THREE,build:[parking,zephrus],scene,R,cam,bod,S,lbls,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
+window.room3D={THREE,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
 };

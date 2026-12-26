@@ -32,6 +32,8 @@ const cyber=()=>{
  fonts('family=Chakra+Petch:wght@400;600;700',['600 15px "Chakra Petch"','700 30px "Chakra Petch"']);
  const CY='#00e5ff',PK='#ff2a8a',YE='#fcee0a',RD='#ff3b3b',GR='#4dff9d',NIGHT='#0a0c1e';
  document.documentElement.style.background=NIGHT;scene.background=new THREE.Color(NIGHT);scene.fog=new THREE.Fog(NIGHT,30,72);
+ /* the fog starts behind the room, however far the visitor zooms out */
+ ticks.push(()=>{const d=cam.position.length();scene.fog.near=d+8;scene.fog.far=d+50;});
  hemi.color.set('#8a9cff');hemi.groundColor.set('#2a1040');hemi.intensity=.5;sun.color.set('#9fb4ff');sun.intensity=.32;
  lamp.intensity=glow.intensity=0;
  [[CY,-5.2,2.7,4.1,.8],[YE,-5,3,-1.8,.9],[GR,-3.6,3,-4.8,.8],[PK,1,3,-4.6,1.3],[RD,5.2,2.5,-5.2,.9],[CY,1.6,3,1.6,.8]].forEach(([c,x,y,z,i])=>{const l=new THREE.PointLight(c,i,7);l.position.set(x,y,z);scene.add(l);});
@@ -55,7 +57,7 @@ const cyber=()=>{
  wallB.material=[dark,dark,dark,dark,wall,dark];wallL.material=[wall,dark,dark,dark,dark,dark];
  /* neon tubes */
  const tube=(w,h,d,c,x,y,z,par)=>box(w,h,d,basic(c,{fog:false}),x,y,z,par);
- tube(14,.06,.06,CY,0,3.66,-6.96);tube(.06,.06,14,PK,-6.96,3.66,0);tube(14,.05,.05,CY,0,.27,-6.9);tube(.05,.05,14,PK,-6.9,.27,0);
+ tube(14,.06,.06,CY,0,4.26,-6.96);tube(.06,.06,14,PK,-6.96,4.26,0);tube(14,.05,.05,CY,0,.27,-6.9);tube(.05,.05,14,PK,-6.9,.27,0);
  tube(14,.07,.07,PK,0,-.12,7.03);tube(.07,.07,14.1,CY,7.03,-.12,0);
  rug.forEach((r,i)=>{r.material=new THREE.MeshStandardMaterial({color:['#171b36','#1f2446','#171b36'][i],roughness:.6});});
  [[2.95,CY]].forEach(([r,c])=>{const o=add(new THREE.TorusGeometry(r,.035,6,72),basic(c),.3,.07,.3);o.rotation.x=Math.PI/2;});
@@ -63,7 +65,22 @@ const cyber=()=>{
  const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},em={};
  meshes.forEach(({o,g})=>{const st=o.userData.st;if(!st||(o.parent!==scene&&!o.userData.edge)||!g.width||!g.depth||Math.max(g.width,g.height,g.depth)<.6)return;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),em[st]=em[st]||new THREE.LineBasicMaterial({color:edge[st],transparent:true,opacity:.75})));});
  bean.material=new THREE.MeshStandardMaterial({color:'#5a1fd0',roughness:.35,emissive:'#3a0fa0',emissiveIntensity:.5});
- room.seen='#5d6a9c';rings.forEach((r,i)=>{const c=edge[room.S[i].id];r.material.color.set(c);room.lbls[i].style.setProperty('--c',c);});
+ room.seen='#5d6a9c';
+ /* section names as neon signs, fixed flat on the wall (or above the table) so they follow its angle */
+ const sectionSign=(s,c,ring)=>{
+  const k=canvas(1024,176,()=>{}),t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();
+  const draw=()=>{const q=k.getContext('2d');q.clearRect(0,0,1024,176);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
+   const w=q.measureText(s.name).width+84;q.fillStyle='#080a1a';q.fillRect(512-w/2,6,w,164);q.strokeStyle=c;q.lineWidth=8;q.strokeRect(512-w/2+4,10,w-8,156);q.fillStyle='#f2f6ff';q.fillText(s.name,512,94);t.needsUpdate=true;};
+  draw();[700,1800,4000].forEach(n=>setTimeout(draw,n));
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(4,.6875),basic('#ffffff',{map:t,transparent:true,alphaTest:.05,fog:false}));
+  if(s.id==='projects'){o.position.set(0,2.98,-.8);room.table.add(o);[-.8,.8].forEach(x=>box(.05,2,.05,dark,x,.72,-.84,room.table));}
+  else if(s.lbl[0]<-6.5){o.position.set(-6.88,3.84,s.lbl[2]);o.rotation.y=Math.PI/2;scene.add(o);}
+  else{o.position.set(s.lbl[0],3.84,-6.88);scene.add(o);}
+  o.userData.st=s.id;room.picks.push(o);
+  /* larger when seen from far away, dimmer once visited */
+  const y=o.position.y;
+  ticks.push(()=>{const k=signSize();o.scale.setScalar(k);o.position.y=y+(k-1.22)*.5;o.material.color.setScalar('#'+ring.material.color.getHexString()===room.seen?.5:1);});};
+ rings.forEach((r,i)=>{const c=edge[room.S[i].id];r.material.color.set(c);sectionSign(room.S[i],c,r);});
  /* the screen above the workbench shows a few lines of code */
  const code=canvas(520,270,(q,w,h)=>{q.fillStyle='#071a1a';q.fillRect(0,0,w,h);const L=[[0,'for robot in class:',GR],[1,'robot.learn("Python")','#d9fff0'],[1,'robot.build()','#d9fff0'],[1,'if robot.works():','#d9fff0'],[2,'celebrate()',YE]];q.font='600 34px Consolas,monospace';L.forEach(([a,s,c],i)=>{q.fillStyle=c;q.fillText(s,28+a*44,56+i*46);});});
  add(new THREE.PlaneGeometry(2.5,1.25),basic('#ffffff',{map:tex(code)}),-3.6,2.625,-6.92);
@@ -74,12 +91,16 @@ const cyber=()=>{
  const lights=(q,w,h,n)=>{for(let i=0;i<n;i++){q.fillStyle=pick(['#ffd98a','#8fe9ff','#ff9ccb','#fff3c8']);q.fillRect(rnd()*w,rnd()*h,3,4);}};
  pane.material=basic('#ffffff',{map:tex(canvas(256,150,(q,w,h)=>{const g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a0f45');g.addColorStop(1,'#a01f7a');q.fillStyle=g;q.fillRect(0,0,w,h);for(let x=0;x<w;x+=22){const b=40+rnd()*70;q.fillStyle='#0b0c22';q.fillRect(x,h-b,20,b);q.save();q.beginPath();q.rect(x+3,h-b+5,14,b);q.clip();lights(q,w,h,260);q.restore();}}))});
  clouds.forEach(m=>m.o.visible=false);sunny.material=basic('#ffb3dc');
+ /* signs grow when seen from far away */
+ const signSize=()=>inRoom()?Math.max(1.22,Math.min(1.9,37*cam.position.length()/innerHeight)):1.22;
  /* name sign on top of the wall */
+ const nameSign=new THREE.Group();scene.add(nameSign);
  const sign=canvas(1024,150,(q,w,h)=>{q.font='700 118px "Chakra Petch",Arial,sans-serif';});
  const st=tex(sign),drawSign=()=>{const q=sign.getContext('2d');q.clearRect(0,0,1024,150);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=YE;q.fillText('CHON FENG QI',512,80);st.needsUpdate=true;};
  drawSign();setTimeout(drawSign,1500);setTimeout(drawSign,4000);
- add(new THREE.PlaneGeometry(7.2,1.05),basic('#ffffff',{map:st,transparent:true,fog:false}),1.9,5.35,-7.05);
- [-1.2,5].forEach(x=>box(.08,1.75,.08,dark,x,3.7,-7.15));
+ add(new THREE.PlaneGeometry(7.2,1.05),basic('#ffffff',{map:st,transparent:true,fog:false}),1.9,4.98,-7.05,nameSign);
+ ticks.push(()=>{nameSign.position.y=(signSize()-1.22)*1.45;});
+ [-1.2,5].forEach(x=>box(.08,1.75,.08,dark,x,3.3,-7.15,nameSign));
 
  /* the city below: towers with lit windows, signs, flying cars and rain */
  const face=canvas(128,512,(q,w,h)=>{q.fillStyle='#0c0e24';q.fillRect(0,0,w,h);for(let y=6;y<h;y+=16)for(let x=8;x<w-8;x+=16){const r=rnd();q.fillStyle=r<.2?'#ffd27a':r<.32?'#63dcff':r<.4?'#ff6fb5':'#151938';q.fillRect(x,y,10,8);}});

@@ -1,15 +1,12 @@
 /* cyberpunk */
 .cy #ui{--ink:#e8f0ff;--red:#fcee0a;--mute:#a9b6dc;--tint:#1a2044;--sky:#00e5ff;color:var(--ink);font:16.5px/1.5 "Chakra Petch",system-ui,sans-serif}
-.cy #hud a,.cy #count,.cy .lbl,.cy #prompt,.cy #help,.cy #zoom button,.cy #toast{border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(8,10,26,.92);color:var(--ink);border:1px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.35)}
+.cy #hud a,.cy #count,.cy #prompt,.cy #help,.cy #zoom button,.cy #toast{border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(8,10,26,.92);color:var(--ink);border:1px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.35)}
 .cy #hud a,.cy #prompt,.cy #panel .btn{background:#fcee0a;color:#0a0c1e;border:0;border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
 .cy #hud a:hover,.cy #prompt:hover,.cy #panel .btn:hover{background:#fff}
 .cy #prompt i{background:#0a0c1e;color:#fcee0a;border-radius:0}
-.cy .lbl{font-weight:600;font-size:16px;line-height:24px;padding:2px 11px;border-color:var(--c);box-shadow:none}
-.cy .tiny .lbl{font-size:13px;line-height:18px;padding:1px 7px}
 .cy #panel h3{font-family:"Chakra Petch",system-ui,sans-serif;color:#fcee0a;font-size:18px}
 .cy #panel .next{background:none;color:#00e5ff;border:1px solid #00e5ff;clip-path:none}
 .cy #panel .next:hover{background:#1a2044}
-.cy .lbl.done{background:#5d6a9c;color:#fff;border-color:#5d6a9c}
 .cy #zoom button:hover{background:#1a2044}
 .cy #zoom button:disabled{color:#56618c;border-color:#36406a;box-shadow:none}
 .cy #panel{border-radius:0;background:rgba(9,11,28,.96);border:1px solid #00e5ff;border-left:5px solid #fcee0a;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
@@ -24,3 +21,5 @@
 .cy .keys button.on{background:#00e5ff}
 .cy #ui :focus-visible{outline-color:#fcee0a}
 .cy .hero{color:#fff}
+/* the names are signs inside the room, see styles.js */
+.cy #labels{display:none}
