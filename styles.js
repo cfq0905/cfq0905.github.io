@@ -263,7 +263,7 @@ const show=(s,other)=>{
 wallB.material.color.set('#446a88');wallL.material.color.set('#3c607d');
 const day=snap();let night=null,nightDraw=null;
 /* by day the shadows also reach the garden and the beach */
-const sunAt=on=>{const c=sun.shadow.camera,e=on?10:18,n=on?2048:4096;sun.position.set(6,12,5).multiplyScalar(on?1:2);Object.assign(c,{left:-e,right:e,top:e,bottom:-e,far:on?40:60});c.updateProjectionMatrix();if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}};
+const sunAt=on=>{const c=sun.shadow.camera,e=on?10:18,n=2048;sun.position.set(6,12,5).multiplyScalar(on?1:2);Object.assign(c,{left:-e,right:e,top:e,bottom:-e,far:on?40:60});c.updateProjectionMatrix();if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}};
 window.setLook=on=>{
  const visited=rings.map(been);
  dark=on;
