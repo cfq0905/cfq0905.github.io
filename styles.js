@@ -128,7 +128,17 @@ scene.background=new THREE.Color(NIGHT);scene.fog=new THREE.Fog(NIGHT,30,72);
  outside.add(city);parts.city=city;parts.tops=B;
  const own=tex(face,false,3,1);const under=basic('#ffffff',{map:own});add(new THREE.BoxGeometry(13.6,26,13.6),[under,under,dark,dark,under,under],0,-13.35,0).name='tower';
  const paint=['#e8443a','#e9ecff','#f5c93c','#2bc4c4','#e8443a','#8a63f0','#f5c93c'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35,emissive:c,emissiveIntensity:.42})),glass=new THREE.MeshStandardMaterial({color:'#0d1836',roughness:.1,emissive:'#123a78',emissiveIntensity:.8});
- const cars=[];for(let i=0;i<12;i++){const p=new THREE.Group(),along=i%2,lane=pick([8.7,-9,13.4,-13.6,18])*(1),dir=i%4<2?1:-1;outside.add(p);const nc=pick([CY,PK]),c1=paint[i%7];soft(.5,.17,1.02,.08,c1,0,.1,0,p);soft(.4,.17,.52,.08,glass,0,.24,-.04,p);[-1,1].forEach(d=>{tube(.12,.05,.03,'#eaffff',d*.15,.09,.51,p);tube(.12,.05,.03,RD,d*.15,.09,-.51,p);tube(.03,.03,.8,nc,d*.26,.03,0,p);soft(.12,.1,.3,.04,dark,d*.3,.08,-.3,p);tube(.08,.06,.03,'#ffb45a',d*.3,.05,-.46,p);});tube(.3,.025,.7,nc,0,-.03,0,p);join(p);p.traverse(o=>{o.userData.live=true;});cars.push({p,along,lane,dir,o:rnd()*60,v:4+rnd()*4,y:-3-rnd()*3.5});}
+ /* a flying car: a sharp wedge with a glass canopy, tail fins, four hover rings and two jets. The front is +z */
+ const steel=new THREE.MeshStandardMaterial({color:'#1a1f3d',roughness:.35,metalness:.6,emissive:'#0c1030'});
+ const wedge=(pts,w,m,x,par)=>{const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return add(g,m,x,0,0,par);};
+ const flyer=(p,body,n1,n2)=>{const g1=basic(n1),g2=basic(n2);
+  wedge([[-.6,.04],[.48,0],[.74,.08],[.68,.13],[-.62,.17]],.48,steel,0,p);wedge([[-.64,.16],[.7,.12],[.34,.21],[-.1,.25],[-.62,.27]],.52,body,0,p);
+  wedge([[.4,.18],[.02,.38],[-.32,.38],[-.6,.25]],.36,glass,0,p);wedge([[.04,.385],[-.34,.385],[-.64,.27],[-.6,.24],[-.32,.36],[.04,.36]],.12,body,0,p);
+  tube(.46,.028,.03,'#eaffff',0,.085,.715,p);tube(.5,.04,.03,RD,0,.19,-.635,p);tube(.32,.02,.95,n1,0,-.02,-.05,p);
+  [-1,1].forEach(d=>{tube(.015,.022,1.15,n1,d*.264,.15,0,p);wedge([[-.78,.2],[-.28,.23],[-.66,.5],[-.82,.5]],.03,body,d*.25,p);tube(.036,.022,.17,n2,d*.25,.495,-.74,p);
+   [.38,-.4].forEach(z=>{box(.12,.04,.1,steel,d*.3,.08,z,p);cy(.13,.1,.08,steel,d*.42,.09,z,p);const o=ring(.135,.018,g2,d*.42,.06,z,p);o.rotation.x=Math.PI/2;cy(.085,.085,.01,g1,d*.42,.045,z,p);});
+   const j=cy(.06,.075,.16,steel,d*.13,.1,-.66,p);j.rotation.x=Math.PI/2;const f=add(new THREE.ConeGeometry(.05,.3,12),g2,d*.13,.1,-.87,p);f.rotation.x=-Math.PI/2;});};
+ const cars=[];for(let i=0;i<12;i++){const p=new THREE.Group(),along=i%2,lane=pick([8.7,-9,13.4,-13.6,18])*(1),dir=i%4<2?1:-1;outside.add(p);const nc=pick([CY,PK]),c1=paint[i%7];flyer(p,c1,nc,nc===CY?PK:CY);join(p);p.traverse(o=>{o.userData.live=true;});cars.push({p,along,lane,dir,o:rnd()*60,v:4+rnd()*4,y:-3-rnd()*3.5});}
  const carsAt=t=>cars.forEach(c=>{const s=((c.o+t*c.v)%64-32)*c.dir;c.p.position.set(c.along?s:c.lane,c.y,c.along?c.lane:s);c.p.rotation.y=(c.along?Math.PI/2:0)+(c.dir<0?Math.PI:0);});carsAt(0);parts.fly=cars;
  if(!calm){ticks.push(carsAt);
   const N=420,v=new Float32Array(N*6),dr=[];for(let i=0;i<N;i++){let x,z;do{x=-22+rnd()*44;z=-22+rnd()*44;}while(x>-7.6&&x<7.4&&z>-7.6&&z<7.4);dr.push([x,rnd()*24-10,z,14+rnd()*8]);}
@@ -574,8 +584,8 @@ const daytime=()=>{
  {const g=group(0,0,0,mini);g.rotation.y=Q;const a=land(10.2,10.4,LAWN,-.5,'#86ad66',g),b=land(10.7,11.2,-.45,-1.3,'#e9c793',g);[a,b].forEach(o=>{o.scale.set(1.24,1,1.03);o.position.z=-.9;});}
  /* the strange lake: a big question mark over the pond, water that turns, and bubbles */
  {const g=group(-4.4,0,6.2),q=question(g);
-  const spin=add(new THREE.CircleGeometry(1,48),basic('#ffffff',{transparent:true,opacity:.85,depthWrite:false,map:tex(canvas(256,256,c=>{c.translate(128,128);for(let a=0;a<5;a++){c.strokeStyle=a%2?'#b79bff':'#6a3df0';c.lineCap='round';for(let i=0;i<60;i++){const r=6+i*1.95,w=a*1.257+i*.075;c.globalAlpha=(1-i/60)*.9;c.lineWidth=16-i*.18;c.beginPath();c.arc(0,0,r,w,w+.12);c.stroke();}}}))}),0,.056,0,g);
-  spin.rotation.x=-Math.PI/2;const drops=[0,1,2,3,4,5].map(i=>sp(.07+(i%3)*.03,basic(i%2?'#c9b5ff':'#ffffff',{transparent:true,opacity:.8}),0,0,0,g));g.traverse(o=>{o.userData.live=o.userData.raw=true;});
+  const spin=add(new THREE.CircleGeometry(1,48),basic('#ffffff',{transparent:true,opacity:.85,depthWrite:false,map:tex(canvas(256,256,c=>{c.translate(128,128);for(let a=0;a<5;a++){c.strokeStyle=a%2?'#ff9d92':'#e0281e';c.lineCap='round';for(let i=0;i<60;i++){const r=6+i*1.95,w=a*1.257+i*.075;c.globalAlpha=(1-i/60)*.9;c.lineWidth=16-i*.18;c.beginPath();c.arc(0,0,r,w,w+.12);c.stroke();}}}))}),0,.056,0,g);
+  spin.rotation.x=-Math.PI/2;const drops=[0,1,2,3,4,5].map(i=>sp(.07+(i%3)*.03,basic(i%2?'#ffb0a6':'#ffffff',{transparent:true,opacity:.8}),0,0,0,g));g.traverse(o=>{o.userData.live=o.userData.raw=true;});
   parts.mark={g,q,spin};dayTicks.push(t=>{const here=morph&&morph.back?Math.max(.001,over((morph.r-far((-4.4+6.2)*SQ,(6.2+4.4)*SQ))/5)):1,m=morph&&morph.dive?morph.t:0,k=Math.max(0,1-Math.max(0,m-.25)/.5),up=Math.sin(Math.min(1,m/.35)*Math.PI/2)*.55;q.position.y=1.05+Math.sin(t*2)*.12+up-(1-k*k)*3.2;q.rotation.y=Math.sin(t*1.1)*.42+m*m*16;q.scale.setScalar(.9*here*(1+Math.sin(t*4)*.025)*(.25+.75*k));q.visible=!(morph&&!morph.back&&!morph.dive&&morph.t>1)&&k>0;spin.rotation.z=t*(.9+m*5);const w=(1+Math.min(1,m)*.35)*(morph&&!morph.back?Math.max(.001,1-Math.max(0,morph.t-1.5)/.8):here);spin.scale.set(2*w,1.02*w,1);
    drops.forEach((o,i)=>{const s=(t*(.35+(i%3)*.08)+i*.37)%1;o.position.set(Math.sin(i*2.4)*1.3,.1+s*1.5,Math.cos(i*2.4)*.6);o.scale.setScalar(morph&&(morph.back?here<.5:morph.t>1.2)?.001:Math.sin(s*Math.PI)+.001);});});
   /* a click on it walks there, then the question shows */
