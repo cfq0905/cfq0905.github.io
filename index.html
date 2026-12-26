@@ -286,6 +286,16 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 <div id="zoom" role="group" aria-label="View"><button class="look" type="button"></button><button id="zin" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M11 4v14M4 11h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 11h14"/></svg></button></div>
 <button id="prompt" hidden></button>
 <div id="toast" role="status"></div>
+<dialog id="arcade" aria-labelledby="arct"><div class="scr">
+<h2 id="arct">Game center</h2>
+<p>I am designing my own games for this room, and you will be able to play them right here.</p>
+<ul>
+<li><canvas width="96" height="60" aria-hidden="true"></canvas><h3>Game 1</h3><span>Coming soon</span></li>
+<li><canvas width="96" height="60" aria-hidden="true"></canvas><h3>Game 2</h3><span>Coming soon</span></li>
+<li><canvas width="96" height="60" aria-hidden="true"></canvas><h3>Game 3</h3><span>Coming soon</span></li>
+</ul>
+<button class="out">Back to the room</button>
+</div></dialog>
 <aside id="panel" aria-live="polite"><button id="close" aria-label="Close panel">×</button><div id="pbody"></div></aside>
 </div>
 

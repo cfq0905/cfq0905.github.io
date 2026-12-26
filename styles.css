@@ -23,3 +23,22 @@
 .cy .hero{color:#fff}
 /* the names are signs inside the room, see styles.js */
 #labels{display:none}
+/* the game center opens like an old arcade screen that is switched on */
+#arcade{border:0;padding:10px;width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;background:linear-gradient(120deg,#00e5ff,#8a5cff 45%,#ff2a8a);color:#e8f0ff;font:17px/1.5 "Chakra Petch",system-ui,sans-serif;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+#arcade[open]{animation:tube .38s cubic-bezier(.2,.8,.2,1)}
+#arcade::backdrop{background:rgba(5,6,18,.72)}
+#arcade .scr{position:relative;background:#0a0c1e;padding:clamp(24px,4.5vw,46px);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px))}
+#arcade .scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgba(0,0,0,.09) 0 1px,transparent 1px 4px)}
+#arcade h2{margin:0;font:700 clamp(34px,6vw,60px)/1.05 "Chakra Petch",system-ui,sans-serif;color:#fcee0a}
+#arcade p{margin:12px 0 26px;max-width:46ch;color:#c5cff0}
+#arcade ul{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#arcade li{--c:#00e5ff;border:2px solid var(--c);background:#11152f;padding:10px 10px 14px}
+#arcade li:nth-child(2){--c:#ff2a8a}#arcade li:nth-child(3){--c:#fcee0a}
+#arcade canvas{display:block;width:100%;aspect-ratio:8/5;image-rendering:pixelated;background:#060818}
+#arcade h3{margin:12px 0 0;font:700 21px/1.2 "Chakra Petch",system-ui,sans-serif;color:#fff}
+#arcade li span{color:#a9b6dc}
+#arcade .out{border:0;cursor:pointer;min-height:50px;padding:10px 26px;background:#fcee0a;color:#0a0c1e;font:700 17px/1.3 "Chakra Petch",system-ui,sans-serif;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
+#arcade .out:hover{background:#fff}#arcade .out:focus-visible{outline:3px solid #0a0c1e;outline-offset:-7px}
+@keyframes tube{0%{transform:scale(1,.012);filter:brightness(4)}45%{transform:scale(1,.012);filter:brightness(4)}100%{transform:none;filter:none}}
+@media(max-width:640px){#arcade ul{grid-template-columns:1fr;gap:10px}#arcade li{display:grid;grid-template-columns:104px 1fr;column-gap:14px;padding:8px}#arcade li canvas{grid-row:1/3}#arcade h3{margin:6px 0 0;align-self:end}#arcade p{margin:10px 0 18px}#arcade ul{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){#arcade[open]{animation:none}}
