@@ -101,8 +101,6 @@ scene.background=new THREE.Color(NIGHT);scene.fog=new THREE.Fog(NIGHT,30,72);
  meshes.forEach(({o,g})=>{const st=o.userData.st;if(!st||(o.parent!==scene&&!o.userData.edge)||!g.width||!g.depth||Math.max(g.width,g.height,g.depth)<.6)return;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),em[st]=em[st]||new THREE.LineBasicMaterial({color:edge[st],transparent:true,opacity:.75})));});
  bean.material=new THREE.MeshStandardMaterial({color:'#5a1fd0',roughness:.35,emissive:'#3a0fa0',emissiveIntensity:.5});
  poles.forEach(p=>{p.material=dark;});
- /* robot: visor strip and glowing belt */
- tube(.36,.05,.02,CY,0,1.03,.365,bod);const belt=add(new THREE.TorusGeometry(.345,.025,6,28),basic(PK),0,.32,0,bod);belt.rotation.x=Math.PI/2;
 
  /* night city through the window */
  const lights=(q,w,h,n)=>{for(let i=0;i<n;i++){q.fillStyle=pick(['#ffd98a','#8fe9ff','#ff9ccb','#fff3c8']);q.fillRect(rnd()*w,rnd()*h,3,4);}};
@@ -369,8 +367,63 @@ const daytime=()=>{
  seaside.traverse(o=>{if(o.isMesh&&crisp.has(o.material)){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute('normal');g.computeVertexNormals();o.geometry=g;}});
 };
 
+/* the character the visitor walks with. Every look has its own, made of a body, a head, two arms and two legs that swing while walking */
+const own=new Set([...rings,outside,seaside,cosy,...Object.values(extra)]);
+const heroes={},heroSet=new Set();
+const hero=(()=>{
+ const std=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
+ const grp=(x,y,z,par)=>{const g=new THREE.Group();g.position.set(x,y,z);par.add(g);return g;};
+ const sp=(r,m,x,y,z,par,a,b,c)=>{const o=add(new THREE.SphereGeometry(r,24,16),m,x,y,z,par);o.scale.set(a||1,b||1,c||1);return o;};
+ const cy=(a,b,h,m,x,y,z,par)=>add(new THREE.CylinderGeometry(a,b,h,22),m,x,y,z,par);
+ const ring=(r,w,m,x,y,z,par,arc)=>add(new THREE.TorusGeometry(r,w,8,28,arc||Math.PI*2),m,x,y,z,par);
+ /* a box with soft edges, placed by its middle */
+ const soft=(w,h,d,r,m,x,y,z,par)=>{const f=new THREE.Shape(),a=w/2-r,b=h/2-r,e=Math.min(r,d/2)*.6,q=r-e;f.moveTo(-a-q,-b);f.lineTo(-a-q,b);f.absarc(-a,b,q,Math.PI,Math.PI/2,true);f.lineTo(a,b+q);f.absarc(a,b,q,Math.PI/2,0,true);f.lineTo(a+q,-b);f.absarc(a,-b,q,0,-Math.PI/2,true);f.lineTo(-a,-b-q);f.absarc(-a,-b,q,-Math.PI/2,-Math.PI,true);
+  const g=new THREE.ExtrudeGeometry(f,{depth:d-e*2,bevelEnabled:true,bevelSize:e,bevelThickness:e,bevelSegments:4,curveSegments:6});g.translate(0,0,-(d/2-e));return add(g,m,x,y,z,par);};
+ const frame=(hip,hipY,arm,armY,headY)=>{const g=new THREE.Group();return {g,body:grp(0,0,0,g),head:grp(0,headY,0,g),arms:[-1,1].map(d=>grp(d*arm,armY,0,g)),legs:[-1,1].map(d=>grp(d*hip,hipY,0,g)),headY};};
+ const finish=(h,shade)=>{[h.body,h.head,...h.arms,...h.legs].forEach(q=>{join(q);q.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=shade;}});});return h;};
+ const face=(h,z,ink,blush)=>{[-1,1].forEach(d=>{sp(.036,ink,d*.11,.05,z,h);if(blush)sp(.048,blush,d*.185,-.035,z-.05,h,1,1,.4);});const m=ring(.058,.014,ink,0,-.03,z+.012,h,Math.PI);m.rotation.z=Math.PI;};
+ const straw=(h,y,k)=>{const s1=std('#e6c47c'),g=grp(0,y,-.03,h);g.rotation.x=-.14;g.scale.setScalar(k);cy(.5,.52,.035,s1,0,0,0,g);cy(.24,.29,.2,s1,0,.11,0,g);sp(.24,s1,0,.2,0,g,1,.35,1);cy(.285,.297,.07,std('#e4572e'),0,.055,0,g);};
+ const make={
+ /* night: an armoured robot with a neon visor, a neon crest and a light sword on its back */
+ cyber(){const h=frame(.15,.44,.42,.9,1),D=std('#2c3468',{roughness:.32,metalness:.35,emissive:'#171d42'}),K=std('#14182f',{roughness:.3,emissive:'#080a18'}),L=std('#c3cdfa',{roughness:.35,emissive:'#333c6c'}),C=basic(CY),P=basic(PK),Y=basic(YE),b=h.body;
+  soft(.4,.16,.3,.06,K,0,.47,0,b);soft(.6,.44,.4,.1,D,0,.75,0,b);soft(.36,.26,.1,.05,K,0,.77,.18,b);ring(.085,.018,C,0,.78,.235,b);sp(.045,basic('#e8feff'),0,.78,.23,b,1,1,.4);cy(.13,.16,.1,K,0,1,0,b);[-1,1].forEach(d=>{box(.022,.26,.02,P,d*.235,.64,.196,b);box(.1,.022,.02,C,d*.09,.58,.2,b);});
+  /* sword */
+  {const q=grp(.02,.78,-.27,b);q.rotation.z=-.72;box(.055,.86,.02,P,0,-.28,0,q);box(.18,.04,.06,K,0,.58,0,q);box(.05,.24,.05,L,0,.62,0,q);box(.06,.03,.06,Y,0,.86,0,q);}
+  const q=h.head;soft(.6,.46,.5,.15,D,0,.27,0,q);soft(.52,.2,.1,.07,K,0,.27,.23,q);box(.42,.05,.02,C,0,.25,.285,q);soft(.3,.07,.12,.03,L,0,.09,.21,q);[-1,1].forEach(d=>{const e=cy(.115,.115,.08,K,d*.32,.26,0,q);e.rotation.z=Math.PI/2;ring(.085,.018,P,d*.365,.26,0,q).rotation.y=Math.PI/2;});
+  for(let i=0;i<5;i++)box(.035,[.09,.15,.18,.15,.1][i],.065,P,0,.485,.16-i*.085,q);cy(.012,.012,.22,L,.32,.47,-.04,q);sp(.032,Y,.32,.6,-.04,q);
+  h.arms.forEach((a,i)=>{const d=i?1:-1;sp(.135,L,0,.01,0,a,1,.9,1);box(.02,.02,.2,Y,d*.1,.075,0,a);cy(.062,.058,.18,K,0,-.15,0,a);soft(.16,.22,.17,.05,D,0,-.31,0,a);box(.168,.026,.178,C,0,-.31,0,a);sp(.07,K,0,-.45,0,a);});
+  h.legs.forEach(a=>{cy(.075,.07,.2,K,0,-.08,0,a);soft(.19,.22,.21,.05,D,0,-.22,0,a);soft(.21,.12,.32,.05,L,0,-.345,.05,a);box(.2,.03,.3,C,0,-.44,.05,a);});
+  finish(h);const dot=grp(0,.275,.297,h.head);box(.07,.05,.012,basic('#ffffff'),0,-.025,0,dot);
+  const k=canvas(128,128,x=>{const g=x.createRadialGradient(64,64,6,64,64,64);g.addColorStop(0,'rgba(0,229,255,.75)');g.addColorStop(.5,'rgba(255,45,149,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}),u=add(new THREE.PlaneGeometry(2,2),basic('#ffffff',{map:tex(k),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),0,.04,0,h.g);u.rotation.x=-Math.PI/2;
+  h.extra=t=>{dot.position.x=Math.sin(t*2.2)*.17;};return h;},
+ /* day: a small version of the owner with a backpack */
+ kid(){const h=frame(.115,.42,.265,.86,1.12),skin=std('#efc09a'),hair=std('#25201f'),top=std('#ff8a3d'),cream=std('#fff6e2'),navy=std('#34506b'),teal=std('#3f9c96'),ink=std('#26303d',{roughness:.4}),b=h.body;
+  cy(.2,.275,.46,top,0,.63,0,b);sp(.2,top,0,.85,0,b,1,.55,1);sp(.275,navy,0,.41,0,b,1,.35,1);{const o=ring(.15,.055,top,0,.93,-.02,b);o.rotation.x=Math.PI/2-.2;}[-1,1].forEach(d=>{box(.045,.36,.03,teal,d*.13,.55,.225,b).rotation.x=-.16;box(.016,.12,.016,cream,d*.05,.76,.215,b);});soft(.26,.13,.05,.03,std('#f0782b'),0,.55,.245,b);
+  soft(.42,.46,.22,.09,teal,0,.68,-.31,b);soft(.3,.2,.1,.05,std('#357f7a'),0,.58,-.42,b);box(.12,.03,.03,cream,0,.65,-.47,b);{const o=cy(.075,.075,.4,std('#f2c14e'),0,.95,-.31,b);o.rotation.z=Math.PI/2;}
+  const q=h.head;sp(.3,skin,0,.08,0,q);[-1,1].forEach(d=>sp(.06,skin,d*.295,.05,-.01,q,.6,1,1));{const o=add(new THREE.SphereGeometry(.33,28,16,0,Math.PI*2,0,Math.PI*.54),hair,0,.11,-.035,q);o.rotation.x=-.36;}[[-.17,.3,.18,.12,-.5],[-.05,.335,.21,.12,-.2],[.08,.33,.21,.12,.25],[.19,.28,.17,.11,.6]].forEach(([x,y,z,r,a])=>{const o=sp(r,hair,x,y-.02,z,q,1,.62,.7);o.rotation.z=-a;});sp(.07,hair,.03,.44,-.08,q,.6,1.1,.6);face(q,.285,ink,std('#f3a583'));
+  h.arms.forEach((a,i)=>{const d=i?1:-1;a.rotation.z=d*.16;cy(.082,.075,.32,top,0,-.14,0,a);cy(.08,.08,.04,cream,0,-.3,0,a);sp(.078,skin,0,-.36,0,a);});
+  h.legs.forEach(a=>{cy(.115,.12,.2,navy,0,-.07,0,a);cy(.066,.06,.16,skin,0,-.23,0,a);cy(.072,.07,.06,cream,0,-.29,0,a);sp(.115,std('#fffaf0'),0,-.34,.045,a,.95,.62,1.4);sp(.112,std('#e4572e'),0,-.385,.045,a,.95,.3,1.42);});return finish(h);},
+ /* day: a friendly robot on holiday */
+ sunny(){const h=frame(.14,.36,.38,.8,.98),W=std('#fff3e0',{roughness:.45}),O=std('#ff8a3d',{roughness:.5}),T=std('#4fa9a2',{roughness:.5}),K=std('#26303d',{roughness:.35}),E=basic('#7ff0e4'),b=h.body;
+  soft(.56,.5,.44,.16,W,0,.64,0,b);soft(.57,.13,.45,.06,O,0,.46,0,b);soft(.28,.2,.06,.05,T,0,.68,.21,b);sp(.035,std('#e4572e'),-.07,.68,.245,b);sp(.035,std('#f2c14e'),.04,.68,.245,b);{const o=ring(.2,.05,std('#e4572e'),0,.92,0,b);o.rotation.x=Math.PI/2;soft(.11,.22,.04,.02,std('#e4572e'),.12,.82,.23,b).rotation.z=.25;}
+  const q=h.head;soft(.62,.46,.5,.19,W,0,.24,0,q);soft(.5,.27,.08,.1,K,0,.24,.235,q);[-1,1].forEach(d=>{const o=ring(.045,.016,E,d*.11,.245,.283,q,Math.PI);const e=cy(.09,.09,.07,O,d*.33,.24,0,q);e.rotation.z=Math.PI/2;});{const o=ring(.045,.012,E,0,.2,.283,q,Math.PI);o.rotation.z=Math.PI;}straw(q,.48,1);
+  {const f=grp(.27,.56,.2,q);for(let i=0;i<5;i++)sp(.045,std('#fff6e2'),Math.cos(i*1.257)*.055,Math.sin(i*1.257)*.055,0,f,1,1,.5);sp(.032,std('#f2c14e'),0,0,.02,f);}
+  h.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*.14;sp(.095,O,0,0,0,a);cy(.055,.055,.24,K,0,-.14,0,a);soft(.15,.16,.15,.06,W,0,-.3,0,a);});h.legs.forEach(a=>{cy(.065,.065,.18,K,0,-.08,0,a);soft(.22,.17,.32,.07,O,0,-.265,.04,a);});return finish(h);},
+ /* day: a dusky leaf monkey, they live in the hills of Penang */
+ monkey(){const h=frame(.13,.36,.24,.76,.98),G=std('#747a82'),K=std('#4d525a'),P=std('#d8d2c6'),I=std('#22262c',{roughness:.35}),R=std('#e4572e'),b=h.body;
+  sp(.28,G,0,.58,0,b,.95,1.12,.85);sp(.21,P,0,.56,.09,b,.9,1.15,.85);{const o=ring(.17,.05,R,0,.84,.01,b);o.rotation.x=Math.PI/2;const f=add(new THREE.ConeGeometry(.13,.2,3),R,0,.76,.2,b);f.rotation.set(Math.PI,0,0);f.scale.z=.35;}
+  const q=h.head;sp(.31,G,0,.1,0,q,1.06,1,.96);sp(.225,K,0,.06,.12,q,1.05,.95,.9);[-1,1].forEach(d=>{sp(.095,G,d*.33,.1,-.03,q,.6,1.1,1);sp(.06,P,d*.35,.1,-.005,q,.5,1.1,.9);sp(.088,std('#fbf7ef'),d*.108,.105,.262,q,1,1.05,.5);sp(.05,I,d*.1,.105,.3,q,1,1.1,.5);sp(.014,basic('#ffffff'),d*.1+.016,.125,.325,q);});sp(.105,std('#efe3d3'),0,-.055,.29,q,1.15,.72,.6);[-1,1].forEach(d=>sp(.012,I,d*.025,-.035,.355,q));{const m=ring(.045,.011,I,0,-.05,.35,q,Math.PI);m.rotation.z=Math.PI;}[[0,.4,-.02,.1,0],[-.09,.375,-.01,.085,.5],[.09,.375,-.01,.085,-.5]].forEach(([x,y,z,r,a])=>{const o=sp(r,K,x,y,z,q,.6,1.35,.7);o.rotation.z=a;});
+  h.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*.2;cy(.07,.058,.36,G,0,-.16,0,a);sp(.075,K,0,-.37,0,a);});h.legs.forEach(a=>{cy(.09,.07,.24,G,0,-.12,0,a);sp(.1,K,0,-.3,.05,a,.9,.6,1.5);});finish(h);
+  const tail=grp(0,.45,-.2,h.g),C=new THREE.CatmullRomCurve3([[0,0,0],[0,-.1,-.25],[0,.05,-.52],[0,.42,-.6],[0,.68,-.46],[0,.66,-.32]].map(a=>new THREE.Vector3(...a)));add(new THREE.TubeGeometry(C,30,.042,10),K,0,0,0,tail).castShadow=true;sp(.06,K,0,.66,-.32,tail).castShadow=true;h.extra=t=>{tail.rotation.z=Math.sin(t*1.8)*.22;};return h;}};
+ return k=>{if(!heroes[k]){const h=heroes[k]=make[k]();heroSet.add(h.g);own.add(h.g);bod.add(h.g);}return heroes[k];};})();
+/* preview only: ?me=kid, ?me=sunny or ?me=monkey */
+const dayHero=(new URLSearchParams(location.search).get('me')||'sunny');
+let steps=0,pace=0;const last=new THREE.Vector3();
+const heroMove=(t,dt)=>{const h=heroes[dark?'cyber':dayHero],p=bod.parent.position,d=Math.hypot(p.x-last.x,p.z-last.z);last.copy(p);if(!h)return;steps+=Math.min(d,.5)*3.6;pace+=((d>.002?1:0)-pace)*Math.min(1,(dt||.016)*10);
+ const a=Math.sin(steps)*pace;h.legs[0].rotation.x=a*.75;h.legs[1].rotation.x=-a*.75;h.arms[0].rotation.x=-a*.7;h.arms[1].rotation.x=a*.7;
+ if(calm)return;h.head.position.y=h.headY+Math.sin(t*2.2)*.012;h.head.rotation.y=Math.sin(t*.7)*.16*(1-pace);if(h.extra)h.extra(t);};
 /* what each look changes: which pieces show, their materials, and the lights. The night is only built when somebody asks for it */
-const lamps=[hemi,sun,lamp,glow],own=new Set([...rings,outside,seaside,cosy,...Object.values(extra)]);
+const lamps=[hemi,sun,lamp,glow];
 const snap=()=>{const list=new Map(),walk=o=>{if(own.has(o))return;list.set(o,[o.visible,o.material]);o.children.forEach(walk);};walk(scene);
  return {list,bg:scene.background,fog:scene.fog,lamps:lamps.map(l=>[l.color.getHex(),l.groundColor&&l.groundColor.getHex(),l.intensity]),glow:glowing.map(m=>m.emissive.getHex())};};
 const show=(s,other)=>{
@@ -389,6 +442,7 @@ window.setLook=on=>{
  if(on){if(night)show(night,from);else{show(base,from);nightDraw=cyber();join(outside);night=snap();}}
  else if(day)show(day,from);else{show(base,from);daytime();day=snap();}
  if(on)seaside.visible=false;else{outside.visible=false;scene.fog=haze;}
+ {const h=hero(on?'cyber':dayHero);bod.children.forEach(o=>{if(heroSet.has(o))o.visible=o===h.g;else if(o.isMesh)o.visible=false;});}
  cosy.visible=!on;sunAt(on);settle(!on);
  room.seen=seen();
  rings.forEach((r,i)=>r.material.color.set(visited[i]?seen():on?edge[room.S[i].id]:'#ff8a3d'));
@@ -398,7 +452,7 @@ window.setLook=on=>{
  if(document.fonts)document.fonts.load(on?'700 112px "Chakra Petch"':'600 114px Gabarito').then(drawSigns,()=>{});
 };
 room.draw=(t,dt)=>{
- signs.forEach(s=>s.tick());
+ signs.forEach(s=>s.tick());heroMove(t,dt);
  if(dark){outside.visible=inRoom();ticks.forEach(f=>f(t,dt));nightDraw();}
  else{seaside.visible=inRoom();mini.visible=!seaside.visible;if(!calm){if(seaside.visible)dayTicks.forEach(f=>f(t));lawnTicks.forEach(f=>f(t));}const d=cam.position.length();haze.near=d+16;haze.far=d+78;R.render(scene,cam);}
 };
