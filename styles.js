@@ -30,6 +30,7 @@ const fonts=(url,list)=>{head(`<link rel="stylesheet" href="https://fonts.google
 const CY='#00e5ff',PK='#ff2a8a',YE='#fcee0a',RD='#ff3b3b',GR='#4dff9d',NIGHT='#0a0c1e';
 /* section names as signs, fixed flat on the wall (or above the table) so they follow its angle */
 const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},poles=[],signs=[];
+const dayEdge={about:'#1874a8',awards:'#cf4119',projects:'#a93210',experience:'#141b2d',music:'#1874a8',contact:'#cf4119'};
 let dark=false;
 const seen=()=>dark?'#5d6a9c':'#3ec6b8',been=r=>'#'+r.material.color.getHexString()===seen();
 /* they grow when seen from far away */
@@ -38,10 +39,10 @@ rings.forEach((ring,i)=>{
  const s=room.S[i],k=canvas(1024,176,()=>{}),t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();
  const o=new THREE.Mesh(new THREE.PlaneGeometry(4,.6875),basic('#ffffff',{map:t,transparent:true,alphaTest:.05,fog:false}));
  let was;
- const draw=()=>{const q=k.getContext('2d'),v=was=been(ring);q.clearRect(0,0,1024,176);q.font=dark?'700 112px "Chakra Petch",Arial,sans-serif':'600 112px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
+ const draw=()=>{const q=k.getContext('2d'),v=was=been(ring);q.clearRect(0,0,1024,176);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
   const w=q.measureText(s.name).width+84,x=512-w/2;
-  if(dark){q.fillStyle='#080a1a';q.fillRect(x,6,w,164);q.strokeStyle=edge[s.id];q.lineWidth=8;q.strokeRect(x+4,10,w-8,156);q.fillStyle='#f2f6ff';}
-  else{q.fillStyle=v?'#141b2d':'#ffffff';q.beginPath();const r=34,y=6,h=164;q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,y+h,r);q.arcTo(x+w,y+h,x,y+h,r);q.arcTo(x,y+h,x,y,r);q.arcTo(x,y,x+w,y,r);q.fill();q.fillStyle=v?'#ffffff':'#141b2d';}
+  /* by day a visited sign turns dark blue, at night it goes dim */
+  q.fillStyle=dark?'#080a1a':v?'#141b2d':'#ffffff';q.fillRect(x,6,w,164);q.strokeStyle=(dark?edge:dayEdge)[s.id];q.lineWidth=dark?8:10;q.strokeRect(x+4,10,w-8,156);q.fillStyle=dark||v?'#f2f6ff':'#141b2d';
   q.fillText(s.name,512,94);t.needsUpdate=true;};
  if(s.id==='projects'){o.position.set(0,2.98,-.8);room.table.add(o);[-.8,.8].forEach(x=>poles.push(box(.05,2,.05,new THREE.MeshStandardMaterial({color:'#8c5a3c'}),x,.72,-.84,room.table)));}
  else if(s.lbl[0]<-6.5){o.position.set(-6.88,3.84,s.lbl[2]);o.rotation.y=Math.PI/2;scene.add(o);}
@@ -164,7 +165,7 @@ window.setLook=on=>{
  document.body.classList.toggle('cy',on);
  drawSigns();
  /* again once the lettering of this look has loaded */
- if(document.fonts)document.fonts.load(on?'700 112px "Chakra Petch"':'600 112px Gabarito').then(drawSigns,()=>{});
+ if(document.fonts)document.fonts.load('700 112px "Chakra Petch"').then(drawSigns,()=>{});
 };
 room.draw=(t,dt)=>{
  signs.forEach(s=>s.tick());
