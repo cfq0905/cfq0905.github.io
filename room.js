@@ -217,12 +217,14 @@ mk.rotation.x=-Math.PI/2;scene.add(mk);
 /* collisions */
 const OB=[[-7,-6.2,2.5,5.7],[-7,-6.3,-4.1,.5],[-5.3,-1.9,-7,-5.7],[-.55,2.55,-7,-5.5],[.3,1.7,-5.2,-4.6],[4.6,6,-.5,.9]];
 const atTable=(x,z)=>{const a=x-.3,b=z-.3;return Math.abs(a-b)<3.6&&Math.abs(a+b)<1.95;};
-const free=(x,z)=>x>-6.4&&x<6.6&&z>-6.4&&z<6.6&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
+/* styles.js can swap the walking area, half is its size from the middle */
+let area=null,half=6.5;
+const free=(x,z)=>area?area(x,z):x>-6.4&&x<6.6&&z>-6.4&&z<6.6&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.15);for(let i=1;i<=n;i++)if(!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
 /* shortest walk on a grid of half steps, then straightened */
 const plan=(from,to)=>{
  if(free(to.x,to.z)&&clear(from,to))return [to];
- const N=27,at=k=>({x:(k%N)*.5-6.5,z:(k/N|0)*.5-6.5}),near=p=>{let b=-1,d=1e9;for(let k=0;k<N*N;k++){const q=at(k),e=Math.hypot(q.x-p.x,q.z-p.z);if(e<d&&free(q.x,q.z)){d=e;b=k;}}return b;};
+ const N=half*4+1,at=k=>({x:(k%N)*.5-half,z:(k/N|0)*.5-half}),near=p=>{let b=-1,d=1e9;for(let k=0;k<N*N;k++){const q=at(k),e=Math.hypot(q.x-p.x,q.z-p.z);if(e<d&&free(q.x,q.z)){d=e;b=k;}}return b;};
  const s=near(from),g=near(to),prev=new Map([[s,-1]]),cost=new Map([[s,0]]),todo=[s];
  while(todo.length){todo.sort((a,b)=>cost.get(b)-cost.get(a));const k=todo.pop();if(k===g)break;const i=k%N,j=k/N|0;
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const u=i+a,v=j+b,n=v*N+u;if((!a&&!b)||u<0||v<0||u>=N||v>=N||!clear(at(k),at(n)))continue;const e=cost.get(k)+Math.hypot(a,b);if(e<(cost.has(n)?cost.get(n):1e9)){cost.set(n,e);prev.set(n,k);if(!todo.includes(n))todo.push(n);}}}
@@ -251,7 +253,7 @@ const openP=i=>{
  if(!visited.has(s.id)){
   visited.add(s.id);rings[i].material.color.set(window.room3D.seen||'#3ec6b8');lbls[i].classList.add('done');
   $('#count').textContent=`Explored ${visited.size}/${S.length}`;
-  if(visited.size===S.length)setTimeout(()=>toast('You explored the whole room. Thanks for visiting!'),400);
+  if(visited.size===S.length)setTimeout(()=>toast('You explored everything. Thanks for visiting!'),400);
  }
  pbody.querySelectorAll('.keys button').forEach(b=>{b.addEventListener('pointerdown',ev=>{ev.preventDefault();note(+b.dataset.n);});b.addEventListener('click',ev=>{if(!ev.detail)note(+b.dataset.n);});});
  if(nx)$('#next').addEventListener('click',()=>{closeP();go(nx.spot[0],nx.spot[1],i+1);});
@@ -326,7 +328,9 @@ R.domElement.addEventListener('pointerdown',e=>{
  ray.setFromCamera(ndc,cam);
  const h=ray.intersectObjects(picks,false)[0];
  if(h){const i=S.findIndex(s=>s.id===h.object.userData.st);go(S[i].spot[0],S[i].spot[1],i);return;}
- if(ray.ray.intersectPlane(plane,hit))go(Math.max(-6.3,Math.min(6.5,hit.x)),Math.max(-6.3,Math.min(6.5,hit.z)),null);
+ if(ray.ray.intersectPlane(plane,hit)){
+  if(area){const d=Math.hypot(hit.x,hit.z),k=d>half?half/d:1;go(hit.x*k,hit.z*k,null);}
+  else go(Math.max(-6.3,Math.min(6.5,hit.x)),Math.max(-6.3,Math.min(6.5,hit.z)),null);}
 });
 
 /* measure the labels again once the fonts have loaded */
@@ -391,7 +395,7 @@ const step=()=>{
  camR.lerp(want,1-Math.exp(-dt*4));
  look.lerp(pv.set(foc.x,.8+Math.max(0,Math.min(.9,userZoom-1))*2.4,foc.z),1-Math.exp(-dt*6));
  {const w=innerWidth,h=innerHeight,A=w/h,wide=A>1,e=m*m*(3-2*m);
- const D=Math.max(20/((wide?.53:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
+ const D=Math.max((window.room3D.wide||20)/((wide?.53:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
  camP.set(Math.cos(a)*.8,.6,Math.sin(a)*.8).multiplyScalar(D);
  cam.position.lerpVectors(camP,camR,e);cam.lookAt(lk.lerpVectors(mid,look,e));
  cam.setViewOffset(w,h,wide?-w*.205*(1-e):0,(wide?-.03:-.21)*h*(1-e),w,h);}
@@ -423,7 +427,8 @@ const step=()=>{
  if(window.room3D.draw)window.room3D.draw(t,dt);else R.render(scene,cam);
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
-window.room3D={THREE,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
+const walkOn=(f,h)=>{area=f;half=h||6.5;target=null;pending=null;path=[];if(!free(P.position.x,P.position.z))P.position.set(2.7,0,3.2);};
+window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
 };
