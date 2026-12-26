@@ -1,4 +1,4 @@
-/* The cyberpunk look of the 3D room. room.js builds the room, this file colours it and adds the city. */
+/* The two looks of the 3D room. room.js builds the bright room, this file adds the wall signs and, for dark mode, the neon colours and the city. */
 {
 const room=window.room3D;
 if(room&&room.scene){
@@ -27,11 +27,38 @@ const pass=(u,fs)=>new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWri
 const blit=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,flat);};
 const fonts=(url,list)=>{head(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${url}&display=swap">`);setTimeout(()=>Promise.all(list.map(f=>document.fonts.load(f))).then(room.remeasure,()=>{}),600);setTimeout(room.remeasure,2500);};
 
+const CY='#00e5ff',PK='#ff2a8a',YE='#fcee0a',RD='#ff3b3b',GR='#4dff9d',NIGHT='#0a0c1e';
+/* section names as signs, fixed flat on the wall (or above the table) so they follow its angle */
+const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},poles=[],signs=[];
+let dark=false;
+const seen=()=>dark?'#5d6a9c':'#3ec6b8',been=r=>'#'+r.material.color.getHexString()===seen();
+/* they grow when seen from far away */
+const signSize=()=>inRoom()?Math.max(1.22,Math.min(1.9,37*cam.position.length()/innerHeight)):1.22;
+rings.forEach((ring,i)=>{
+ const s=room.S[i],k=canvas(1024,176,()=>{}),t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(4,.6875),basic('#ffffff',{map:t,transparent:true,alphaTest:.05,fog:false}));
+ let was;
+ const draw=()=>{const q=k.getContext('2d'),v=was=been(ring);q.clearRect(0,0,1024,176);q.font=dark?'700 112px "Chakra Petch",Arial,sans-serif':'600 112px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
+  const w=q.measureText(s.name).width+84,x=512-w/2;
+  if(dark){q.fillStyle='#080a1a';q.fillRect(x,6,w,164);q.strokeStyle=edge[s.id];q.lineWidth=8;q.strokeRect(x+4,10,w-8,156);q.fillStyle='#f2f6ff';}
+  else{q.fillStyle=v?'#141b2d':'#ffffff';q.beginPath();const r=34,y=6,h=164;q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,y+h,r);q.arcTo(x+w,y+h,x,y+h,r);q.arcTo(x,y+h,x,y,r);q.arcTo(x,y,x+w,y,r);q.fill();q.fillStyle=v?'#ffffff':'#141b2d';}
+  q.fillText(s.name,512,94);t.needsUpdate=true;};
+ if(s.id==='projects'){o.position.set(0,2.98,-.8);room.table.add(o);[-.8,.8].forEach(x=>poles.push(box(.05,2,.05,new THREE.MeshStandardMaterial({color:'#8c5a3c'}),x,.72,-.84,room.table)));}
+ else if(s.lbl[0]<-6.5){o.position.set(-6.88,3.84,s.lbl[2]);o.rotation.y=Math.PI/2;scene.add(o);}
+ else{o.position.set(s.lbl[0],3.84,-6.88);scene.add(o);}
+ o.userData.st=s.id;room.picks.push(o);
+ const y=o.position.y;
+ /* once visited, a sign goes dim at night and dark blue by day */
+ signs.push({draw,tick:()=>{const z=signSize();o.scale.setScalar(dark?z:z*.9);o.position.y=y+(z-1.22)*.5+(dark?0:.08);const v=been(ring);if(v!==was)draw();o.material.color.setScalar(dark&&v?.5:1);}});
+});
+const drawSigns=()=>signs.forEach(s=>s.draw());
+/* the screen above the workbench shows a few lines of code */
+const code=canvas(520,270,(q,w,h)=>{q.fillStyle='#071a1a';q.fillRect(0,0,w,h);const L=[[0,'for robot in class:',GR],[1,'robot.learn("Python")','#d9fff0'],[1,'robot.build()','#d9fff0'],[1,'if robot.works():','#d9fff0'],[2,'celebrate()',YE]];q.font='600 34px Consolas,monospace';L.forEach(([a,s,c],i)=>{q.fillStyle=c;q.fillText(s,28+a*44,56+i*46);});});
+add(new THREE.PlaneGeometry(2.5,1.25),basic('#ffffff',{map:tex(code)}),-3.6,2.625,-6.92);
+
 const cyber=()=>{
- document.body.classList.add('cy');
  fonts('family=Chakra+Petch:wght@400;600;700',['600 15px "Chakra Petch"','700 30px "Chakra Petch"']);
- const CY='#00e5ff',PK='#ff2a8a',YE='#fcee0a',RD='#ff3b3b',GR='#4dff9d',NIGHT='#0a0c1e';
- document.documentElement.style.background=NIGHT;scene.background=new THREE.Color(NIGHT);scene.fog=new THREE.Fog(NIGHT,30,72);
+scene.background=new THREE.Color(NIGHT);scene.fog=new THREE.Fog(NIGHT,30,72);
  /* the fog starts behind the room, however far the visitor zooms out */
  ticks.push(()=>{const d=cam.position.length();scene.fog.near=d+8;scene.fog.far=d+50;});
  hemi.color.set('#8a9cff');hemi.groundColor.set('#2a1040');hemi.intensity=.5;sun.color.set('#9fb4ff');sun.intensity=.32;
@@ -62,28 +89,10 @@ const cyber=()=>{
  rug.forEach((r,i)=>{r.material=new THREE.MeshStandardMaterial({color:['#171b36','#1f2446','#171b36'][i],roughness:.6});});
  [[2.95,CY]].forEach(([r,c])=>{const o=add(new THREE.TorusGeometry(r,.035,6,72),basic(c),.3,.07,.3);o.rotation.x=Math.PI/2;});
  /* every bigger box gets a thin glowing outline in the colour of its corner */
- const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},em={};
+ const em={};
  meshes.forEach(({o,g})=>{const st=o.userData.st;if(!st||(o.parent!==scene&&!o.userData.edge)||!g.width||!g.depth||Math.max(g.width,g.height,g.depth)<.6)return;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),em[st]=em[st]||new THREE.LineBasicMaterial({color:edge[st],transparent:true,opacity:.75})));});
  bean.material=new THREE.MeshStandardMaterial({color:'#5a1fd0',roughness:.35,emissive:'#3a0fa0',emissiveIntensity:.5});
- room.seen='#5d6a9c';
- /* section names as neon signs, fixed flat on the wall (or above the table) so they follow its angle */
- const sectionSign=(s,c,ring)=>{
-  const k=canvas(1024,176,()=>{}),t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();
-  const draw=()=>{const q=k.getContext('2d');q.clearRect(0,0,1024,176);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
-   const w=q.measureText(s.name).width+84;q.fillStyle='#080a1a';q.fillRect(512-w/2,6,w,164);q.strokeStyle=c;q.lineWidth=8;q.strokeRect(512-w/2+4,10,w-8,156);q.fillStyle='#f2f6ff';q.fillText(s.name,512,94);t.needsUpdate=true;};
-  draw();[700,1800,4000].forEach(n=>setTimeout(draw,n));
-  const o=new THREE.Mesh(new THREE.PlaneGeometry(4,.6875),basic('#ffffff',{map:t,transparent:true,alphaTest:.05,fog:false}));
-  if(s.id==='projects'){o.position.set(0,2.98,-.8);room.table.add(o);[-.8,.8].forEach(x=>box(.05,2,.05,dark,x,.72,-.84,room.table));}
-  else if(s.lbl[0]<-6.5){o.position.set(-6.88,3.84,s.lbl[2]);o.rotation.y=Math.PI/2;scene.add(o);}
-  else{o.position.set(s.lbl[0],3.84,-6.88);scene.add(o);}
-  o.userData.st=s.id;room.picks.push(o);
-  /* larger when seen from far away, dimmer once visited */
-  const y=o.position.y;
-  ticks.push(()=>{const k=signSize();o.scale.setScalar(k);o.position.y=y+(k-1.22)*.5;o.material.color.setScalar('#'+ring.material.color.getHexString()===room.seen?.5:1);});};
- rings.forEach((r,i)=>{const c=edge[room.S[i].id];r.material.color.set(c);sectionSign(room.S[i],c,r);});
- /* the screen above the workbench shows a few lines of code */
- const code=canvas(520,270,(q,w,h)=>{q.fillStyle='#071a1a';q.fillRect(0,0,w,h);const L=[[0,'for robot in class:',GR],[1,'robot.learn("Python")','#d9fff0'],[1,'robot.build()','#d9fff0'],[1,'if robot.works():','#d9fff0'],[2,'celebrate()',YE]];q.font='600 34px Consolas,monospace';L.forEach(([a,s,c],i)=>{q.fillStyle=c;q.fillText(s,28+a*44,56+i*46);});});
- add(new THREE.PlaneGeometry(2.5,1.25),basic('#ffffff',{map:tex(code)}),-3.6,2.625,-6.92);
+ poles.forEach(p=>{p.material=dark;});
  /* robot: visor strip and glowing belt */
  tube(.36,.05,.02,CY,0,1.03,.365,bod);const belt=add(new THREE.TorusGeometry(.345,.025,6,28),basic(PK),0,.32,0,bod);belt.rotation.x=Math.PI/2;
 
@@ -91,8 +100,6 @@ const cyber=()=>{
  const lights=(q,w,h,n)=>{for(let i=0;i<n;i++){q.fillStyle=pick(['#ffd98a','#8fe9ff','#ff9ccb','#fff3c8']);q.fillRect(rnd()*w,rnd()*h,3,4);}};
  pane.material=basic('#ffffff',{map:tex(canvas(256,150,(q,w,h)=>{const g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a0f45');g.addColorStop(1,'#a01f7a');q.fillStyle=g;q.fillRect(0,0,w,h);for(let x=0;x<w;x+=22){const b=40+rnd()*70;q.fillStyle='#0b0c22';q.fillRect(x,h-b,20,b);q.save();q.beginPath();q.rect(x+3,h-b+5,14,b);q.clip();lights(q,w,h,260);q.restore();}}))});
  clouds.forEach(m=>m.o.visible=false);sunny.material=basic('#ffb3dc');
- /* signs grow when seen from far away */
- const signSize=()=>inRoom()?Math.max(1.22,Math.min(1.9,37*cam.position.length()/innerHeight)):1.22;
  /* name sign on top of the wall */
  const nameSign=new THREE.Group();scene.add(nameSign);
  const sign=canvas(1024,150,(q,w,h)=>{q.font='700 118px "Chakra Petch",Arial,sans-serif';});
@@ -125,7 +132,7 @@ const cyber=()=>{
  const bright=pass(ub,'uniform sampler2D c;void main(){vec3 a=texture2D(c,u).rgb;float m=max(a.r,max(a.g,a.b)),l=min(a.r,min(a.g,a.b));gl_FragColor=vec4(a*smoothstep(.62,1.,m)*(.35+.65*(m-l)/max(m,.01)),1.);}');
  const blur=pass(uh,'uniform sampler2D c;uniform vec2 d;void main(){vec3 a=texture2D(c,u).rgb*.2;for(int i=1;i<6;i++){float f=float(i),w=.16*exp(-f*f*.075);a+=(texture2D(c,u+d*f).rgb+texture2D(c,u-d*f).rgb)*w;}gl_FragColor=vec4(a,1.);}');
  const mixed=pass(uc,'uniform sampler2D c,b;void main(){vec3 a=texture2D(c,u).rgb+texture2D(b,u).rgb*.85;vec2 q=u-.5;a*=1.-dot(q,q)*.55;gl_FragColor=vec4(a,1.);}');
- room.draw=()=>{const s=R.getDrawingBufferSize(new THREE.Vector2());if(s.x!==W||s.y!==H){W=s.x;H=s.y;[main,a,b].forEach(r=>r&&r.dispose());main=R.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W,H):new THREE.WebGLRenderTarget(W,H);a=RT(Math.ceil(W/4),Math.ceil(H/4));b=RT(Math.ceil(W/4),Math.ceil(H/4));}
+ return ()=>{const s=R.getDrawingBufferSize(new THREE.Vector2());if(s.x!==W||s.y!==H){W=s.x;H=s.y;[main,a,b].forEach(r=>r&&r.dispose());main=R.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W,H):new THREE.WebGLRenderTarget(W,H);a=RT(Math.ceil(W/4),Math.ceil(H/4));b=RT(Math.ceil(W/4),Math.ceil(H/4));}
   R.setRenderTarget(main);R.render(scene,cam);ub.c.value=main.texture;blit(bright,a);
   [1,2.4].forEach(k=>{uh.c.value=a.texture;uh.d.value.set(k*4/W,0);blit(blur,b);uh.c.value=b.texture;uh.d.value.set(0,k*4/H);blit(blur,a);});
   uc.c.value=main.texture;uc.b.value=a.texture;blit(mixed,null);};
@@ -135,8 +142,36 @@ const cyber=()=>{
 const join=root=>{root.updateMatrixWorld(true);const by=new Map();root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.live&&!Array.isArray(o.material)){const k=(o.material.type+o.material.color.getHex()+o.castShadow+o.receiveShadow+(o.material.map?o.id:''));(by.get(k)||by.set(k,[]).get(k)).push(o);}});
  by.forEach(list=>{if(list.length<2)return;const P=[],N=[];list.forEach(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);o.parent.remove(o);});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));const m=new THREE.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;root.add(m);});};
-cyber();
-join(outside);
-if(room.draw){room.setZoom(1.4);const d=room.draw;room.draw=(t,dt)=>{outside.visible=inRoom();ticks.forEach(f=>f(t,dt));d();};}
+/* what each look changes: which pieces show, their materials, and the lights. The night is only built when somebody asks for it */
+const lamps=[hemi,sun,lamp,glow],own=new Set([...rings,outside]);
+const snap=()=>{const list=new Map();scene.traverse(o=>{if(!own.has(o))list.set(o,[o.visible,o.material]);});
+ return {list,bg:scene.background,fog:scene.fog,lamps:lamps.map(l=>[l.color.getHex(),l.groundColor&&l.groundColor.getHex(),l.intensity]),glow:glowing.map(m=>m.emissive.getHex())};};
+const show=(s,other)=>{
+ if(other)other.list.forEach((v,o)=>{if(!s.list.has(o))o.visible=false;});
+ s.list.forEach(([v,m],o)=>{o.visible=v;if(m)o.material=m;});
+ scene.background=s.bg;scene.fog=s.fog;
+ lamps.forEach((l,i)=>{const [c,g,n]=s.lamps[i];l.color.setHex(c);if(l.groundColor)l.groundColor.setHex(g);l.intensity=n;});
+ glowing.forEach((m,i)=>m.emissive.setHex(s.glow[i]));};
+const day=snap();let night=null,nightDraw=null;
+window.setLook=on=>{
+ const visited=rings.map(been);
+ dark=on;
+ if(on&&!night){nightDraw=cyber();join(outside);night=snap();}
+ else show(on?night:day,on?day:night);
+ if(!on)outside.visible=false;
+ room.seen=seen();
+ rings.forEach((r,i)=>r.material.color.set(visited[i]?seen():on?edge[room.S[i].id]:'#ff8a3d'));
+ document.body.classList.toggle('cy',on);
+ drawSigns();
+ /* again once the lettering of this look has loaded */
+ if(document.fonts)document.fonts.load(on?'700 112px "Chakra Petch"':'600 112px Gabarito').then(drawSigns,()=>{});
+};
+room.draw=(t,dt)=>{
+ signs.forEach(s=>s.tick());
+ if(dark){outside.visible=inRoom();ticks.forEach(f=>f(t,dt));nightDraw();}else R.render(scene,cam);
+};
+setLook(!document.documentElement.classList.contains('light'));
+[700,1800,4000].forEach(n=>setTimeout(drawSigns,n));
+room.setZoom(1.4);
 }
 }

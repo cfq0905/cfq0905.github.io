@@ -1,0 +1,55 @@
+/* Light mode: the first design of the page. index.html holds the layout and the dark look, this file only recolours it. */
+:root.light{color-scheme:light;--night:#9ccdec;--sky:#9ccdec;--ink:#141b2d;--red:#cf4119;--tint:#eaf5fc;--mute:#4d5870;--tube:0}
+.light :focus-visible,.light .btn:focus-visible{outline-color:var(--red);outline-offset:3px}
+.light h1,.light h2,.light h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;letter-spacing:-.01em}
+.light .btn{color:#fff;font:700 17px/1.6 Figtree,system-ui,sans-serif;border-radius:12px;clip-path:none}
+.light .btn:hover{background:#a93210}
+.light .btn.w{background:#fff;color:var(--ink)}.light .btn.w:hover{background:var(--tint)}
+.light .bar{background:rgba(156,205,236,.995);border:0}
+.light .bar b{font-family:Gabarito,sans-serif}
+.light .bar a:not(.btn):hover{color:inherit}
+.light .hero h1{line-height:.92;letter-spacing:-.025em}
+.light section h2{width:auto;color:inherit;border:0;background:none;padding:0;box-shadow:none;font-size:clamp(36px,4.4vw,60px)}
+.light .card,.light .card:hover{background:none;border:0;box-shadow:none}
+/* about */
+.light .about{--sec:#fff}
+.light .about h2{margin-bottom:18px}
+.light .about .pic{background:var(--sky)}
+.light .about .pic img{-webkit-mask:none;mask:none}
+.light .facts dt{font-family:Gabarito,sans-serif;color:inherit}
+/* awards */
+.light .aw{--sec:#dceaf5}
+.light .aw .top h3{color:var(--red);letter-spacing:-.02em}
+.light .aw .sets{gap:clamp(36px,4.5vw,60px) clamp(36px,6vw,96px)}
+.light .aw .card{padding:0}
+.light .aw .sets h3{border-bottom:2px solid var(--ink)}
+/* projects */
+.light .pr{--sec:#f8e7b5;padding-left:0;padding-right:0}
+.light .pr>h2{padding:0 var(--pad);margin-bottom:clamp(20px,3vw,40px)}
+.light .pr article+article{margin-top:0}
+.light .pr .im{background:none}
+.light .pr .tx{padding:40px clamp(24px,5vw,84px)}
+.light .pr .sub{color:#a93210}
+/* experience */
+.light .te{--sec:var(--red);color:#fff}
+.light .te :focus-visible{outline-color:#fff}
+.light .te article,.light .te article:hover{padding:26px 0;border-top:2px solid rgba(255,255,255,.4)}
+.light .te article+article{margin-top:0}
+.light .te time,.light .te .o{color:inherit}
+/* music */
+.light .mu{--sec:#0c0f18;--mute:#c3c9d8;--neon:#9ccdec;color:#fff}
+.light .mu ul{gap:26px 44px}
+.light .mu .card{padding:0}
+.light .mu .tn #stop{background:none;color:#fff;box-shadow:inset 0 0 0 2px #c3c9d8}.light .mu .tn #stop:hover{background:#2b3247}
+.light .pk{background:#0c0f18}
+.light .pk button.on{color:var(--ink)}
+.light .pk .k.on{background:var(--red)}
+/* contact */
+.light .ct{--sec:var(--sky)}
+.light .ct h2{font-size:clamp(46px,6.4vw,96px);letter-spacing:-.02em}
+.light .ct p{margin:16px 0 26px}
+.light .ct ul{gap:0;border-bottom:2px solid var(--ink)}
+.light .ct li a,.light .ct li a:hover{padding:22px 0;border-top:2px solid var(--ink)}
+.light .ct li b{font:700 clamp(23px,2.2vw,30px)/1.2 Gabarito,sans-serif}
+@media(max-width:800px){.light .pr .tx{padding:28px var(--pad) 46px}.light .mu ul{gap:22px}}
+@media(max-width:520px){.light .ct li a,.light .ct li a:hover{padding:16px 0}}

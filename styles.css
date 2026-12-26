@@ -22,4 +22,4 @@
 .cy #ui :focus-visible{outline-color:#fcee0a}
 .cy .hero{color:#fff}
 /* the names are signs inside the room, see styles.js */
-.cy #labels{display:none}
+#labels{display:none}
