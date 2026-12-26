@@ -10,20 +10,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cf4119'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3EFQ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* sky and navy come from the portrait, the red from the rug and door in the room */
-:root{color-scheme:light;--sky:#9ccdec;--ink:#141b2d;--red:#cf4119;--tint:#eaf5fc;--mute:#4d5870;--pad:clamp(20px,5vw,72px)}
+/* night and neon colours are the ones in the 3D room, each section uses the colour of its sign there */
+:root{color-scheme:dark;--night:#0a0c1e;--card:#11152f;--sky:#00e5ff;--ink:#e8f0ff;--red:#fcee0a;--tint:#1a2044;--mute:#a9b6dc;--neon:#00e5ff;--pad:clamp(20px,5vw,72px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:68px;background:var(--sky)}
+html{scroll-padding-top:68px;background:var(--night)}
 body{margin:0;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3{font-family:"Chakra Petch",Figtree,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
 p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--red);color:#fff;font-weight:700;padding:10px 24px;border-radius:12px;min-height:50px;text-decoration:none;transition:background .2s}
-.btn:hover{background:#a93210}
-.btn.w{background:#fff;color:var(--ink)}.btn.w:hover{background:var(--tint)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn:focus-visible{outline-color:var(--night);outline-offset:-6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--red);color:var(--night);font:700 17px/1.3 "Chakra Petch",Figtree,sans-serif;padding:10px 24px;min-height:50px;text-decoration:none;transition:background .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
+.btn:hover{background:#fff}
+.btn.w{background:var(--ink)}.btn.w:hover{background:var(--sky)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,13 +36,13 @@ p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
 .in-room #stage canvas{touch-action:none}
 #page{position:relative;z-index:1;padding-top:68px;transition:opacity .45s}
 #page.away{opacity:0;pointer-events:none}
-.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);padding:0 var(--pad);height:68px;background:rgba(156,205,236,.995)}
-.bar b{font:700 20px Gabarito,sans-serif;margin-right:auto;white-space:nowrap}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);padding:0 var(--pad);height:68px;background:var(--night);border-bottom:1px solid rgba(0,229,255,.35)}
+.bar b{font:700 20px "Chakra Petch",sans-serif;margin-right:auto;white-space:nowrap}
 .bar a:not(.btn){text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
-.bar a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.bar a:not(.btn):hover{color:var(--sky);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .bar .btn{min-height:44px;padding:8px 18px;white-space:nowrap}
 .hero{min-height:calc(100svh - 68px);display:flex;align-items:center;padding:0 var(--pad) 7vh}
-.hero h1{font-size:clamp(54px,7.8vw,124px);line-height:.92;letter-spacing:-.025em}
+.hero h1{font-size:clamp(54px,7.8vw,124px);line-height:.95;letter-spacing:-.02em}
 .hero p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:min(19em,34vw);margin:24px 0 28px}
 .hero .go{display:flex;flex-wrap:wrap;gap:12px}
 @media(max-width:860px){.bar a:not(.btn){display:none}}
@@ -57,15 +58,25 @@ p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
 </div></section>
 
 <style>
-.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:#fff}
-.about .pic{background:var(--sky);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
+/* each section starts with a neon tube, and its name is the same sign as in the room */
+#page section:not(.hero){background:var(--night);border-top:2px solid var(--neon)}
+section h2{width:fit-content;align-self:start;color:#fff;border:2px solid var(--neon);background:#0d1026;padding:.2em .5em .24em;box-shadow:0 0 22px color-mix(in srgb,var(--neon) 32%,transparent)}
+.aw{--neon:#fcee0a}.te{--neon:#4dff9d}.mu{--neon:#ff2a8a}.ct{--neon:#ff3b3b}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--neon) 28%,transparent);transition:border-color .25s,box-shadow .25s}
+@media(hover:hover){.card:hover{border-color:var(--neon);box-shadow:0 0 24px color-mix(in srgb,var(--neon) 26%,transparent)}}
+/* sections fade in once as they scroll into view, the script adds these */
+.rv{opacity:0;transform:translateY(22px)}
+.rv.show{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s ease-out}
+@media print{.rv{opacity:1;transform:none}}
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.about .pic{background:linear-gradient(#0d1a38,#0e5a78);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
 .about .pic img{display:block;width:min(100%,560px);height:auto}
 .about .tx{padding:clamp(48px,7vw,104px) var(--pad) clamp(48px,6vw,88px) clamp(28px,5vw,84px);align-self:center}
-h2{font-size:clamp(36px,4.4vw,60px)}
-.about h2{margin-bottom:18px}
+h2{font-size:clamp(29px,3.7vw,50px)}
+.about h2{margin-bottom:26px}
 .about .in{font-size:clamp(19px,1.7vw,23px);line-height:1.5;max-width:30em;margin-bottom:34px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin:0}
-.facts dt{font:700 19px/1.25 Gabarito,sans-serif}
+.facts dt{font:700 19px/1.25 "Chakra Petch",sans-serif;color:var(--neon)}
 .facts dd{margin:4px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
 @media(max-width:860px){.about{grid-template-columns:1fr}.about .pic{padding-top:34px}.about .pic img{width:min(78%,380px)}.about .tx{padding:44px var(--pad) 54px}}
 @media(max-width:520px){.facts{grid-template-columns:1fr;gap:20px}}
@@ -83,12 +94,13 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 </dl></div></section>
 
 <style>
-.aw{background:#dceaf5;padding:clamp(56px,7vw,104px) var(--pad)}
+.aw{padding:clamp(56px,7vw,104px) var(--pad)}
 .aw .top{margin:clamp(24px,3vw,40px) 0 clamp(40px,5vw,68px)}
-.aw .top h3{font-size:clamp(34px,5.4vw,76px);letter-spacing:-.02em;color:var(--red)}
+.aw .top h3{font-size:clamp(34px,5.4vw,76px);color:var(--neon)}
 .aw .top p{font-size:clamp(17px,1.6vw,21px);line-height:1.5;margin-top:12px;max-width:34em}
-.aw .sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4.5vw,60px) clamp(36px,6vw,96px)}
-.aw .sets h3{font-size:clamp(23px,2.2vw,30px);padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.aw .sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.aw .card{padding:clamp(20px,2.4vw,34px)}
+.aw .sets h3{font-size:clamp(23px,2.2vw,30px);padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--neon) 45%,transparent)}
 .aw ul{list-style:none;margin:0;padding:0}
 .aw li{padding-top:18px}
 .aw h4{margin:0;font:600 17px/1.4 Figtree,sans-serif;color:var(--mute)}
@@ -99,21 +111,21 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 <section class="aw" id="awards"><h2>Honors and awards</h2>
 <div class="top"><h3>Bronze Medal, IOAI 2026</h3><p>International Olympiad in Artificial Intelligence, representing Malaysia in Astana, Kazakhstan</p></div>
 <div class="sets">
-<div><h3>Artificial Intelligence (AI)</h3><ul>
+<div class="card"><h3>Artificial Intelligence (AI)</h3><ul>
 <li><h4>Malaysia AI Olympiad (MAIO)</h4><p>Silver Medal <span>2025 and 2026</span></p></li>
 <li><h4>IOAI Malaysian national team selection</h4><p>Finalist, ranked 7th <span>2025</span></p></li>
 <li><h4>Asia-Pacific Olympiad of AI (APOAI)</h4><p>Competitor <span>2026</span></p></li>
 </ul></div>
-<div><h3>Computing</h3><ul>
+<div class="card"><h3>Computing</h3><ul>
 <li><h4>Malaysia Computing Challenge (MCC)</h4><p>Gold Medal <span>2024 and 2025</span></p><p>Silver Medal <span>2023</span></p></li>
 <li><h4>Malaysia Computing Olympiad (MCO)</h4><p>Finalist <span>2025</span></p></li>
 <li><h4>USA Computing Olympiad (USACO)</h4><p>Silver division <span>2026</span></p></li>
 </ul></div>
-<div><h3>Robotics</h3><ul>
+<div class="card"><h3>Robotics</h3><ul>
 <li><h4>FIRST LEGO League (FLL), Malaysia</h4><p>Silver Champion’s Award <span>2022</span></p></li>
 <li><h4>FIRST LEGO League (FLL), Asia Pacific</h4><p>2nd in Robot Design <span>2023</span></p></li>
 </ul></div>
-<div><h3>Other awards</h3><ul>
+<div class="card"><h3>Other awards</h3><ul>
 <li><p>BEST! Anak Penang <span>2022 to 2024</span></p></li>
 <li><h4>Academic and co-curricular excellence</h4><p>Outstanding Performance Award <span>2024</span></p></li>
 <li><p>Outstanding Technology Award <span>2023</span></p></li>
@@ -123,83 +135,84 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 </section>
 
 <style>
-.pr{background:#f8e7b5;padding:clamp(56px,7vw,104px) 0}
-.pr>h2{padding:0 var(--pad);margin-bottom:clamp(20px,3vw,40px)}
+.pr{padding:clamp(56px,7vw,104px) var(--pad)}
+.pr>h2{margin-bottom:clamp(28px,3.4vw,46px)}
+.pr article+article{margin-top:clamp(16px,2vw,28px)}
 .pr article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}
 .pr article:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pr article:nth-of-type(even) .im{order:2}
-.pr .im{display:grid;place-items:center;padding:clamp(14px,2.4vw,36px)}
+.pr .im{background:linear-gradient(#141a3c,#17315a);display:grid;place-items:center;padding:clamp(14px,2.4vw,36px)}
 .pr img{display:block;width:min(100%,720px);height:auto}
-.pr .tx{align-self:center;padding:40px clamp(24px,5vw,84px)}
+.pr .tx{align-self:center;padding:40px clamp(22px,4vw,64px)}
 .pr h3{font-size:clamp(28px,3.3vw,46px)}
-.pr .sub{font-weight:600;color:#a93210;margin:10px 0 16px;font-size:18px}
+.pr .sub{font-weight:600;color:var(--neon);margin:10px 0 16px;font-size:18px}
 .pr .tx p:last-child{max-width:33em}
-@media(max-width:800px){.pr article,.pr article:nth-of-type(even){grid-template-columns:1fr}.pr article:nth-of-type(even) .im{order:0}.pr .tx{padding:28px var(--pad) 46px}}
+@media(max-width:800px){.pr article,.pr article:nth-of-type(even){grid-template-columns:1fr}.pr article:nth-of-type(even) .im{order:0}.pr .tx{padding:24px 22px 30px}}
 </style>
 <section class="pr" id="projects"><h2>Projects</h2>
-<article><div class="im"><img src="p2.webp" width="1200" height="860" loading="lazy" alt="3D model of a car park where two drivers send each other messages"></div><div class="tx"><h3>Enhanced Penang Smart Parking</h3><p class="sub">Smart parking concept</p><p>A concept that tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.</p></div></article>
-<article><div class="im"><img src="zephrus.webp" width="1600" height="1147" loading="lazy" alt="3D model of Zephrus, three turbines on arms above a hexagonal frame with six turbines underneath"></div><div class="tx"><h3>Zephrus</h3><p class="sub">Floating Offshore Hybrid Turbine</p><p>A floating design with vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.</p></div></article>
+<article class="card"><div class="im"><img src="p2.webp" width="1200" height="860" loading="lazy" alt="3D model of a car park where two drivers send each other messages"></div><div class="tx"><h3>Enhanced Penang Smart Parking</h3><p class="sub">Smart parking concept</p><p>A concept that tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.</p></div></article>
+<article class="card"><div class="im"><img src="zephrus.webp" width="1600" height="1147" loading="lazy" alt="3D model of Zephrus, three turbines on arms above a hexagonal frame with six turbines underneath"></div><div class="tx"><h3>Zephrus</h3><p class="sub">Floating Offshore Hybrid Turbine</p><p>A floating design with vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.</p></div></article>
 </section>
 
 <style>
-.te{background:var(--red);color:#fff;padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
-.te :focus-visible{outline-color:#fff}
-.te article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:26px 0;border-top:2px solid rgba(255,255,255,.4)}
-.te article:first-child{border:0;padding-top:6px}
+.te{padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+.te article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:clamp(20px,2.2vw,30px)}
+.te article+article{margin-top:16px}
 .te h3{font-size:clamp(23px,2.3vw,32px)}
-.te time{font-weight:600;white-space:nowrap}
+.te time{font-weight:600;color:var(--mute);white-space:nowrap}
 .te p{grid-column:1/-1;max-width:42em}
-.te .o{font-weight:600;margin-bottom:6px}
+.te .o{font-weight:600;color:var(--neon);margin-bottom:6px}
 @media(max-width:860px){.te{grid-template-columns:1fr;gap:26px}}
 @media(max-width:520px){.te article{grid-template-columns:1fr}}
 </style>
 <section class="te" id="experience"><h2>Experience</h2><div>
-<article><h3>Robotics and Programming Teacher and Coach</h3><time>Jan 2025 to present</time><p class="o">Assassins Robotics, part-time</p><p>I teach robotics, Python, Arduino and Microbit to primary and secondary students, and coach students competing in the FIRST LEGO League Challenge in Malaysia.</p></article>
-<article><h3>Contributor, Testing Team and Author</h3><time>Aug 2026 to present</time><p class="o"><a href="https://aicc-official.org/" target="_blank" rel="noopener">AI Community Contest (AICC)</a></p><p>I write and test problems, and suggest improvements before release for a monthly IOAI-style contest run by IOAI alumni.</p></article>
-<article><h3>Team Leader and Programmer</h3><time>2022 and 2023</time><p class="o">FIRST LEGO League team, Han Chiang High School</p><p>We won the Silver Champion’s Award at FLL Malaysia in 2022, then placed 2nd in Robot Design and 4th in Robot Performance at the Asia Pacific Open Championship in Australia in 2023. I was also President of the school Robotics Club in 2023.</p></article>
+<article class="card"><h3>Robotics and Programming Teacher and Coach</h3><time>Jan 2025 to present</time><p class="o">Assassins Robotics, part-time</p><p>I teach robotics, Python, Arduino and Microbit to primary and secondary students, and coach students competing in the FIRST LEGO League Challenge in Malaysia.</p></article>
+<article class="card"><h3>Contributor, Testing Team and Author</h3><time>Aug 2026 to present</time><p class="o"><a href="https://aicc-official.org/" target="_blank" rel="noopener">AI Community Contest (AICC)</a></p><p>I write and test problems, and suggest improvements before release for a monthly IOAI-style contest run by IOAI alumni.</p></article>
+<article class="card"><h3>Team Leader and Programmer</h3><time>2022 and 2023</time><p class="o">FIRST LEGO League team, Han Chiang High School</p><p>We won the Silver Champion’s Award at FLL Malaysia in 2022, then placed 2nd in Robot Design and 4th in Robot Performance at the Asia Pacific Open Championship in Australia in 2023. I was also President of the school Robotics Club in 2023.</p></article>
 </div></section>
 
 <style>
-.mu{background:#0c0f18;color:#fff;padding-top:clamp(60px,8vw,120px)}
+.mu{padding-top:clamp(60px,8vw,120px)}
 .mu .hd{padding:0 var(--pad);display:flex;flex-wrap:wrap;gap:16px 30px;align-items:end;justify-content:space-between}
 .mu .tn{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.mu .tn p{color:#c3c9d8}.mu .tn #play{min-width:176px}
-.mu .tn #stop{background:none;box-shadow:inset 0 0 0 2px #c3c9d8}.mu .tn #stop:hover{background:#2b3247}
-.mu ul{list-style:none;margin:clamp(28px,4vw,48px) 0 clamp(34px,5vw,64px);padding:0 var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}
+.mu .tn p{color:var(--mute)}.mu .tn #play{min-width:176px}
+.mu .tn #stop{background:var(--tint);color:var(--ink)}.mu .tn #stop:hover{background:#2b3467}
+.mu ul{list-style:none;margin:clamp(28px,4vw,48px) 0 clamp(34px,5vw,64px);padding:0 var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.mu .card{padding:clamp(20px,2.2vw,30px)}
 .mu h3{font-size:clamp(23px,2.2vw,30px);margin-bottom:8px}
-.mu li p{color:#c3c9d8}
-.pk{position:relative;display:flex;height:clamp(170px,23vw,300px);background:#0c0f18;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pk button{flex:1;border:0;border-radius:0 0 8px 8px;margin:0 1px;background:linear-gradient(#e9ecf2,#fff 14%);color:#69738a;font-weight:600;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;transform-origin:top;transition:transform .08s,background .08s}
-.pk button.on{background:var(--sky);transform:scaleY(.985)}
-.pk .k{position:absolute;top:0;height:60%;width:calc(100%/var(--n)*.58);margin:0;transform:translateX(-50%);background:linear-gradient(#0c0f18,#2b3247 92%,#0c0f18);z-index:1;padding:0;border-radius:0 0 6px 6px}
-.pk .k.on{background:var(--red);transform:translateX(-50%)}
-@media(max-width:800px){.mu .tn{flex-basis:100%}.mu .tn #play{order:-2}.mu .tn #stop{order:-1}.mu .tn p:not(:empty){flex-basis:100%}.mu ul{grid-template-columns:1fr;gap:22px}}
+.mu li p{color:var(--mute)}
+.pk{position:relative;display:flex;height:clamp(170px,23vw,300px);background:var(--night);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pk button{flex:1;border:0;border-radius:0 0 8px 8px;margin:0 1px;background:linear-gradient(#e9ecf2,#fff 14%);color:#56607a;font-weight:600;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;transform-origin:top;transition:transform .08s,background .08s}
+.pk button.on{background:var(--neon);color:#fff;transform:scaleY(.985)}
+.pk .k{position:absolute;top:0;height:60%;width:calc(100%/var(--n)*.58);margin:0;transform:translateX(-50%);background:linear-gradient(#0a0c1e,#2b3247 92%,#0a0c1e);z-index:1;padding:0;border-radius:0 0 6px 6px}
+.pk .k.on{background:var(--neon);transform:translateX(-50%)}
+@media(max-width:800px){.mu .tn{flex-basis:100%}.mu .tn #play{order:-2}.mu .tn #stop{order:-1}.mu .tn p:not(:empty){flex-basis:100%}.mu ul{grid-template-columns:1fr}}
 </style>
 <section class="mu" id="music"><div class="hd"><h2>Music</h2><div class="tn"><p id="now" role="status"></p><button class="btn" id="stop" hidden>Stop</button><button class="btn w" id="play">Play a little tune</button></div></div>
-<ul><li><h3>ARSM Piano Diploma</h3><p>ABRSM, with Grade 8 Piano and Grade 8 Music Theory, both with Merit</p></li>
-<li><h3>1st place and Silver Award</h3><p>1st place, Pianist Class, Grand International Music Festival, Malaysia. Represented Malaysia in China and won a Silver Award, August 2026</p></li>
-<li><h3>School graduation song</h3><p>Co-composer, 2024. <a href="https://www.youtube.com/watch?v=rFDsq0wwylY" target="_blank" rel="noopener">Watch it on YouTube</a></p></li></ul>
+<ul><li class="card"><h3>ARSM Piano Diploma</h3><p>ABRSM, with Grade 8 Piano and Grade 8 Music Theory, both with Merit</p></li>
+<li class="card"><h3>1st place and Silver Award</h3><p>1st place, Pianist Class, Grand International Music Festival, Malaysia. Represented Malaysia in China and won a Silver Award, August 2026</p></li>
+<li class="card"><h3>School graduation song</h3><p>Co-composer, 2024. <a href="https://www.youtube.com/watch?v=rFDsq0wwylY" target="_blank" rel="noopener">Watch it on YouTube</a></p></li></ul>
 <div class="pk" id="pk" role="group" aria-label="Piano you can play"></div></section>
 
 <style>
-.ct{background:var(--sky);padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(36px,6vw,96px);align-items:start}
-.ct h2{font-size:clamp(46px,6.4vw,96px);letter-spacing:-.02em}
-.ct p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;margin:16px 0 26px;max-width:22em}
-.ct ul{list-style:none;margin:0;padding:0;border-bottom:2px solid var(--ink)}
-.ct li a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;padding:22px 0;border-top:2px solid var(--ink);text-decoration:none;font-size:clamp(18px,1.6vw,22px)}
-.ct li b{font:700 clamp(23px,2.2vw,30px)/1.2 Gabarito,sans-serif}
+.ct{padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(36px,6vw,96px);align-items:start}
+.ct h2{font-size:clamp(38px,5vw,74px)}
+.ct p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;margin:26px 0;max-width:22em}
+.ct ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ct li a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;padding:20px 24px;text-decoration:none;font-size:clamp(18px,1.6vw,22px)}
+.ct li b{font:700 clamp(21px,1.9vw,27px)/1.25 "Chakra Petch",sans-serif}
 .ct li span{overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .ct li a:hover span{text-decoration-thickness:3px}
 @media(max-width:800px){.ct{grid-template-columns:1fr}}
-@media(max-width:520px){.hero .btn{padding:8px 18px}.ct li a{padding:16px 0}}
+@media(max-width:520px){.hero .btn{padding:8px 18px}.ct li a{padding:14px 18px}}
 .no3d a[href="#room"]{display:none}
 </style>
 <section class="ct" id="contact"><div><h2>Say hello</h2><p>Want to talk about robots, AI or music?</p><a class="btn" href="#room">Enter my 3D room</a></div>
 <ul>
-<li><a href="mailto:qfchon@gmail.com"><b>Email</b><span>qfchon@gmail.com</span></a></li>
-<li><a href="https://www.linkedin.com/in/feng-qi-chon-785788365" target="_blank" rel="noopener"><b>LinkedIn</b><span>Feng Qi Chon</span></a></li>
-<li><a href="https://github.com/cfq0905" target="_blank" rel="noopener"><b>GitHub</b><span>cfq0905</span></a></li>
-<li><a href="https://www.instagram.com/chonfengqi" target="_blank" rel="noopener"><b>Instagram</b><span>chonfengqi</span></a></li>
+<li><a class="card" href="mailto:qfchon@gmail.com"><b>Email</b><span>qfchon@gmail.com</span></a></li>
+<li><a class="card" href="https://www.linkedin.com/in/feng-qi-chon-785788365" target="_blank" rel="noopener"><b>LinkedIn</b><span>Feng Qi Chon</span></a></li>
+<li><a class="card" href="https://github.com/cfq0905" target="_blank" rel="noopener"><b>GitHub</b><span>cfq0905</span></a></li>
+<li><a class="card" href="https://www.instagram.com/chonfengqi" target="_blank" rel="noopener"><b>Instagram</b><span>chonfengqi</span></a></li>
 </ul></section>
 </div>
 
@@ -275,6 +288,16 @@ addEventListener('hashchange',route);route();
 const seen={};
 new IntersectionObserver(es=>es.forEach(e=>seen[e.target.className]=e.isIntersecting)).observe($('.hero'));
 window.stageSeen=()=>seen.hero!==false;
+
+/* fade each piece in the first time it comes into view */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const io=new IntersectionObserver(es=>{let n=0;es.forEach(({target:e,isIntersecting,boundingClientRect:b})=>{
+  if(!isIntersecting&&(b.bottom>0||!b.height))return;
+  io.unobserve(e);const wait=isIntersecting?80*n++:0;
+  setTimeout(()=>{e.classList.add('show');setTimeout(()=>e.classList.remove('rv','show'),700);},wait);
+ });},{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('section:not(.hero) h2,.about .in,.facts,.aw .top,.ct p,.ct .btn,.card').forEach(e=>{e.classList.add('rv');io.observe(e);});
+}
 
 /* piano */
 let ac=null;
