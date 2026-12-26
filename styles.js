@@ -78,8 +78,8 @@ const cyber=()=>{
  const sign=canvas(1024,150,(q,w,h)=>{q.font='700 118px "Chakra Petch",Arial,sans-serif';});
  const st=tex(sign),drawSign=()=>{const q=sign.getContext('2d');q.clearRect(0,0,1024,150);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=YE;q.fillText('CHON FENG QI',512,80);st.needsUpdate=true;};
  drawSign();setTimeout(drawSign,1500);setTimeout(drawSign,4000);
- add(new THREE.PlaneGeometry(7.2,1.05),basic('#ffffff',{map:st,transparent:true,fog:false}),3.1,5.35,-7.05);
- [0,6.2].forEach(x=>box(.08,1.75,.08,dark,x,3.7,-7.15));
+ add(new THREE.PlaneGeometry(7.2,1.05),basic('#ffffff',{map:st,transparent:true,fog:false}),1.9,5.35,-7.05);
+ [-1.2,5].forEach(x=>box(.08,1.75,.08,dark,x,3.7,-7.15));
 
  /* the city below: towers with lit windows, signs, flying cars and rain */
  const face=canvas(128,512,(q,w,h)=>{q.fillStyle='#0c0e24';q.fillRect(0,0,w,h);for(let y=6;y<h;y+=16)for(let x=8;x<w-8;x+=16){const r=rnd();q.fillStyle=r<.2?'#ffd27a':r<.32?'#63dcff':r<.4?'#ff6fb5':'#151938';q.fillRect(x,y,10,8);}});
