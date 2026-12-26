@@ -44,15 +44,15 @@ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#stage').appendChild(R.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(SKY);
-const cam=new THREE.PerspectiveCamera(38,1,1,160);
+const cam=new THREE.PerspectiveCamera(38,1,1,320);
 const OFF=new THREE.Vector3(9,11,9);
 let zoom=1;
 /* userZoom is set by the visitor, 1 is the normal view, smaller is closer */
-const ZMIN=.38;let ZMAX=1.9,userZoom=1;
+const ZMIN=.38;let ZMAX=1.9,zfar=1.9,userZoom=1;
 const setZoom=z=>{userZoom=Math.max(ZMIN,Math.min(ZMAX,z));$('#zin').disabled=userZoom<=ZMIN;$('#zout').disabled=userZoom>=ZMAX;};
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();zoom=w/h<.8?1.6:w/h<1.2?1.25:1;
  /* narrow screens may go further out, so the whole room still fits */
- ZMAX=Math.max(1.9,2.15/(w/h)/zoom);setZoom(userZoom);};
+ ZMAX=Math.max(zfar,2.15*zfar/1.9/(w/h)/zoom);setZoom(userZoom);};
 size();addEventListener('resize',size);
 
 scene.add(new THREE.HemisphereLight('#ffffff','#a9bccb',.72));
@@ -427,7 +427,7 @@ const step=()=>{
  if(window.room3D.draw)window.room3D.draw(t,dt);else R.render(scene,cam);
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
-const walkOn=(f,h)=>{area=f;half=h||6.5;target=null;pending=null;path=[];if(!free(P.position.x,P.position.z))P.position.set(2.7,0,3.2);};
+const walkOn=(f,h,far)=>{area=f;half=h||6.5;zfar=far||1.9;size();target=null;pending=null;path=[];if(!free(P.position.x,P.position.z))P.position.set(2.7,0,3.2);};
 window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
