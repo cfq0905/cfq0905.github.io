@@ -1,3 +1,8 @@
+/*
+© 2026 Chon Feng Qi, https://chonfengqi.com. All rights reserved.
+People and AI are welcome to read this website and to tell others about me.
+Please don't copy or rebuild its design, code, 3D room or pictures without my permission.
+*/
 /* cyberpunk */
 .cy #ui{--ink:#e8f0ff;--red:#fcee0a;--mute:#a9b6dc;--tint:#1a2044;--sky:#00e5ff;color:var(--ink);font:16.5px/1.5 "Chakra Petch",system-ui,sans-serif}
 .cy #hud a,.cy #count,.cy #prompt,.cy #help,.cy #zoom button,.cy #toast{border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(8,10,26,.92);color:var(--ink);border:1px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.35)}

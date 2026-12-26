@@ -1,3 +1,8 @@
+/*
+© 2026 Chon Feng Qi, https://chonfengqi.com. All rights reserved.
+People and AI are welcome to read this website and to tell others about me.
+Please don't copy or rebuild its design, code, 3D room or pictures without my permission.
+*/
 /* The two looks of the 3D room. room.js builds the bright room, this file adds the wall signs, the seaside around it, and for dark mode the neon colours and the city. */
 {
 const room=window.room3D;
