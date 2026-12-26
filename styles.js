@@ -160,7 +160,7 @@ const extra={},homes=room.S.map(s=>[...s.spot]);Object.keys(isle).forEach(id=>{e
 const toIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-cx,b=z-cz;return [(wx+wz)*Math.SQRT1_2+a*Math.cos(r)+b*Math.sin(r),(wz-wx)*Math.SQRT1_2-a*Math.sin(r)+b*Math.cos(r)];};
 const fromIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-(wx+wz)*Math.SQRT1_2,b=z-(wz-wx)*Math.SQRT1_2;return [cx+a*Math.cos(r)-b*Math.sin(r),cz+a*Math.sin(r)+b*Math.cos(r)];};
 const blocks=[['about',0],['awards',1],['experience',2],['music',3],['music',4]].map(([id,i])=>[id,room.OB[i]]).concat([['contact',[4.1,6.3,-9,-6.5]]]);
-const onIsle=(x,z)=>{const u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;if(Math.hypot(u/12.6,(v-.3)/9.8)>1||room.atTable(x,z)||(x>4.25&&x<6.35&&z>-.85&&z<1.25))return false;if(Math.abs(u+4.8)<3.3&&v>5.7&&v<6.9)return false;if(Math.abs(u-7.8)<2.6&&v>2.3&&v<5.7)return false;
+const onIsle=(x,z)=>{const u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;if(Math.hypot(u/12.6,(v-.3)/9.8)>1||room.atTable(x,z)||(x>4.25&&x<6.35&&z>-.85&&z<1.25))return false;if(Math.hypot((u+4.4)/2.8,(v-6.2)/1.65)<1||Math.hypot(u+10.9,v-3.1)<1.4||(Math.abs(u-8.1)<2.25&&Math.abs(v-9.1)<1.05))return false;if(Math.abs(u-7.9)<2.6&&v>2&&v<5.4)return false;
  return !blocks.some(([id,o])=>{const [a,b]=fromIsle(id,x,z);return a>o[0]-.35&&a<o[1]+.35&&b>o[2]-.35&&b<o[3]+.35;});};
 const settle=day=>{Object.keys(isle).forEach(id=>{const g=spots[id];extra[id].visible=day;if(day){const [x,z]=toIsle(id,0,0);g.position.set(x,0,z);g.rotation.y=(isle[id][5]?-Q:Q)+isle[id][4];}else{g.position.set(0,0,0);g.rotation.y=0;}});
  const call=room.S.find(s=>s.id==='contact');call.html=day?call.html.replace('Door, contact','Telephone, contact').replace('Knock knock','Ring ring'):call.html.replace('Telephone, contact','Door, contact').replace('Ring ring','Knock knock');
@@ -208,7 +208,7 @@ const daytime=()=>{
  [[-10.3,-7.2,1.05],[-3.6,-10.9,1.1],[3.7,-11,1.1],[10.4,-7.1,1.05]].forEach(([x,z,k])=>tree(x,z,k,LAWN,garden));[[-13.4,-2.6,1.05],[13.5,-2.2,1.05]].forEach(a=>tree(...a));
  palm(-15.2,-1.9,4.4,-.4);palm(-16.8,1.6,3.5,-.5,SAND);palm(15.2,-2.2,4.5,.4);palm(16.4,-5.2,3.6,.5,SAND);palm(-14,6.6,3.1,-.45);
  /* low flower beds along the open sides, never tall enough to hide the room */
- [[2.6,10.9,.8],[3.6,10,1.05],[8.4,8.1,1],[9.4,7.2,.75],[12.2,5.9,.95],[13,5.2,.7]].forEach(([x,z,k],i)=>{const c=['#f2c14e','#fbf7ef','#e4572e'];bush(-x-.1,z+.1,k,i%2?null:c[i/2]);bush(x+.35,z-.05,k*.95,i%2?c[(i-1)/2]:null);});
+ [[2.6,10.9,.8],[3.6,10,1.05],[8.4,8.1,1],[9.4,7.2,.75],[12.2,5.9,.95],[13,5.2,.7]].forEach(([x,z,k],i)=>{const c=['#f2c14e','#fbf7ef','#e4572e'];bush(-x-.1,z+.1,k,i%2?null:c[i/2]);if(i!==2&&i!==3)bush(x+.35,z-.05,k*.95,i%2?c[(i-1)/2]:null);});
 
 
 
@@ -291,8 +291,8 @@ const daytime=()=>{
  spotOn(3.8,0,.42);room.S.forEach((s,i)=>{if(!isle[s.id])return;const [x,z]=toIsle(s.id,...homes[i]),u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;road(0,.42,u,v,0,.6);spotOn(1,u,v);});
  road(0,2,.3,12.4,.05,.65,W);
  /* small tufts of grass and tiny flowers, so the open grass is not bare */
- /* the dog and the cats run around the name on this track, so no grass grows there */
- const track=new THREE.CatmullRomCurve3([[-8.8,5.3],[-7.4,7.2],[-4.4,8.1],[-1,7.8],[2,8.1],[4.7,8],[6.1,7],[5,5.9],[2.4,5.9],[.2,5.3],[-1.6,4.5],[-4.4,4.2],[-7.3,4.1]].map(([x,z])=>new THREE.Vector3(x,0,z)),true);track.arcLengthDivisions=400;track.getSpacedPoints(50).forEach(p=>trod.push([p.x,p.z]));
+ /* the dog and the cats run around the pond on this track, so no grass grows there */
+ const track=new THREE.CatmullRomCurve3([[-9,5.6],[-7.7,7.5],[-4.4,8.3],[-1,7.8],[2,8.1],[4.7,8],[6.1,7],[5,5.9],[2.4,5.9],[.2,5.3],[-1.6,4.5],[-4.4,4.2],[-7.3,4.1]].map(([x,z])=>new THREE.Vector3(x,0,z)),true);track.arcLengthDivisions=400;track.getSpacedPoints(50).forEach(p=>trod.push([p.x,p.z]));
  {const g=group(0,0,0,garden),blade=new THREE.ConeGeometry(.045,.3,5);let n=0,k=0;while(n<40&&k++<600){const a=rnd()*6.28,r=4+rnd()*8,u=Math.cos(a)*r,v=Math.sin(a)*r*.8;if(!onIsle((u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2)||trod.some(([x,z])=>Math.hypot(x-u,z-v)<1.1)||Object.values(isle).some(a=>Math.hypot(a[2]-u,a[3]-v)<3.3))continue;n++;
    if(n%3)[-.09,0,.1].forEach((d,i)=>{const o=add(blade,dm(i%2?'#6fa653':'#7bb35c'),u+d,.1,v+(i-1)*.05,g);o.rotation.z=-d*3;});
    else [[0,0],[.2,.1],[-.12,.19]].forEach(([d,e])=>{add(new THREE.CylinderGeometry(.012,.012,.16,5),dm('#6fa653'),u+d,.06,v+e,g);add(new THREE.SphereGeometry(.06,8,6),dm(['#fbf7ef','#f2c14e','#f0a77f'][n/3%3|0]),u+d,.16,v+e,g);});}}
@@ -307,14 +307,15 @@ const daytime=()=>{
  pot(2.65,-9.4,.95,'#c99a63');pot(-2.65,-9.3,.8,'#e4572e');
  /* three friends sit around the blanket. They look around, drink, chat and wave */
  const ball=(r,m,x,y,z,par)=>add(new THREE.SphereGeometry(r,20,14),m,x,y,z,par),ink2=std('#26303d',{roughness:.4});
- const friends=par=>{const person=(x,z,turn,k,skin,hair,top,legs,bun)=>{const g=group(x,0,z,par),sk=std(skin),ha=std(hair),to=std(top),le=std(legs);g.rotation.y=turn;g.scale.setScalar(k);
+ const person=(par,x,z,turn,k,skin,hair,top,legs,bun)=>{const g=group(x,0,z,par),sk=std(skin),ha=std(hair),to=std(top),le=std(legs);g.rotation.y=turn;g.scale.setScalar(k);
    const body=group(0,0,0,g);add(new THREE.CylinderGeometry(.19,.29,.62,20),to,0,.4,0,body);ball(.19,to,0,.7,0,body).scale.y=.6;ball(.33,le,0,.13,.02,body).scale.set(1,.42,.85);
    [-1,1].forEach(d=>{const l=add(new THREE.CylinderGeometry(.105,.1,.52,12),le,d*.2,.12,.34,body);l.rotation.set(Math.PI/2,0,-d*-.85);const q=ball(.11,std('#fffaf0'),d*.02,.1,.5+d*.05,body);q.scale.set(1.3,.8,1);});
    const head=group(0,.98,0,g);ball(.29,sk,0,.06,0,head);const cap=add(new THREE.SphereGeometry(.315,24,14,0,Math.PI*2,0,Math.PI*.52),ha,0,.09,-.03,head);cap.rotation.x=-.35;if(bun)ball(.14,ha,0,.38,-.17,head);if(bun===2)[-1,1].forEach(d=>ball(.12,ha,d*.3,-.02,-.1,head));
    [-1,1].forEach(d=>{ball(.034,ink2,d*.105,.05,.27,head);const c=ball(.045,std('#f0a07c'),d*.175,-.03,.225,head);c.scale.z=.4;});const m=add(new THREE.TorusGeometry(.055,.013,6,14,Math.PI),ink2,0,-.03,.283,head);m.rotation.z=Math.PI;
    const arm=d=>{const a=group(d*.21,.68,0,g);add(new THREE.CylinderGeometry(.07,.062,.4,12),to,0,-.18,0,a);ball(.075,sk,0,-.42,0,a);return a;};const L=arm(-1),R=arm(1);return {g,body,head,L,R};};
-  const done=q=>{[q.body,q.head,q.L,q.R].forEach(o=>{shady(o);live(o);});return q;};
-  const a=person(-1.75,.1,Math.PI/2-.25,1.2,'#e8b48c','#2b2422','#e4572e','#3b5878',0),b=person(.35,-1.55,.0,1.2,'#f1c6a0','#4a2f22','#4fa9a2','#f2e6d0',1),d=person(1.85,.15,-Math.PI/2+.3,.95,'#c98f66','#1f1b1a','#f2c14e','#5b7f95',2);
+ const done=q=>{[q.body,q.head,q.L,q.R].forEach(o=>{shady(o);live(o);});return q;};
+ const friends=par=>{
+  const a=person(par,-1.75,.1,Math.PI/2-.25,1.2,'#e8b48c','#2b2422','#e4572e','#3b5878',0),b=person(par,.35,-1.55,.0,1.2,'#f1c6a0','#4a2f22','#4fa9a2','#f2e6d0',1),d=person(par,1.85,.15,-Math.PI/2+.3,.95,'#c98f66','#1f1b1a','#f2c14e','#5b7f95',2);
   /* a cup for the first friend and a slice of watermelon for the second */
   add(new THREE.CylinderGeometry(.065,.05,.17,14),std('#fffaf0'),0,-.46,.09,a.R).rotation.x=1.2;{const f=new THREE.Shape();f.absarc(0,0,.17,Math.PI,Math.PI*2);const w=group(0,-.47,.1,b.R);w.rotation.x=1.3;add(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:false}),std('#e8584f'),0,.05,0,w);const f2=new THREE.Shape();f2.absarc(0,0,.21,Math.PI,Math.PI*2);f2.absarc(0,0,.17,Math.PI*2,Math.PI,true);add(new THREE.ExtrudeGeometry(f2,{depth:.05,bevelEnabled:false}),std('#5da862'),0,.05,0,w);}
   [a,b,d].forEach(done);const up=(t,every,at,len)=>{const s=((t+at)%every)/len;return s<1?Math.pow(Math.sin(s*Math.PI),.6):0;};
@@ -338,13 +339,28 @@ const daytime=()=>{
    q.g.position.set(P.x+nx*off,0,P.z+nz*off);q.g.rotation.y=Math.atan2(T.x,T.z);const f=s*(q.dog?3:3.7)+k;q.b.position.y=.46+Math.abs(Math.sin(f))*.12;q.b.rotation.x=Math.cos(f)*.12;q.h.rotation.x=-Math.cos(f)*.1;q.legs.forEach((l,i)=>{l.rotation.x=Math.sin(f+(i<2?0:2.4)+(i%2?.5:0))*.85;});q.tail.rotation.set(q.dog?0:Math.sin(f)*.12,0,Math.sin(t*(q.dog?13:4)+k)*(q.dog?.6:.22));};
   lawnTicks.push(t=>{const s=20+t*2.5+Math.sin(t*.55)*1.3;run(cat,s,t,0,.12);run(dog,s-2.6-Math.sin(t*.7)*.5,t,1,-.1);run(cat2,s-5.1-Math.sin(t*.43+1)*.7,t,2,.15);});}
  /* a picnic blanket on the right */
- {const g=group(7.8,0,4.2,garden);g.rotation.y=-.12;const o=add(new THREE.BoxGeometry(2.9,.03,2.1),std('#ffffff',{map:tex(canvas(256,192,(q,w,h)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.fillStyle='#e4572e';for(let i=0;i<8;i+=2)q.fillRect(i*32,0,32,h);for(let i=0;i<6;i+=2)q.fillRect(0,i*32,w,32);}))}),0,.0,0,g);
+ {const g=group(7.9,0,3.9,garden);g.rotation.y=-.12;const o=add(new THREE.BoxGeometry(2.9,.03,2.1),std('#ffffff',{map:tex(canvas(256,192,(q,w,h)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.fillStyle='#e4572e';for(let i=0;i<8;i+=2)q.fillRect(i*32,0,32,h);for(let i=0;i<6;i+=2)q.fillRect(0,i*32,w,32);}))}),0,.0,0,g);
   box(.7,.36,.46,std('#b98350'),-.75,.02,-.45,g);box(.74,.06,.5,std('#97613a'),-.75,.38,-.45,g);add(new THREE.TorusGeometry(.28,.03,8,18,Math.PI),wood,-.75,.42,-.45,g);
   add(new THREE.CylinderGeometry(.3,.24,.08,20),cream,.4,.06,.15,g);[[.32,.1,'#e4572e'],[.5,.16,'#f2c14e'],[.42,.26,'#5da862']].forEach(([x,z,k])=>add(new THREE.SphereGeometry(.1,12,10),std(k),x,.17,z,g));shady(g);friends(g);}
- /* the name stands on the grass at the front */
- {const k=canvas(1024,150,()=>{}),nt=tex(k),write=()=>{const q=k.getContext('2d');q.clearRect(0,0,1024,150);q.font='700 124px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=20;q.strokeStyle='#ffffff';q.strokeText('Chon Feng Qi',512,78);q.fillStyle='#e4572e';q.fillText('Chon Feng Qi',512,78);nt.needsUpdate=true;};
-  write();if(document.fonts)document.fonts.load('700 124px Gabarito').then(write,()=>{});
-  const g=group(-4.8,0,6.3,W),o=add(new THREE.PlaneGeometry(6,.88),basic('#ffffff',{map:nt,transparent:true,fog:false}),0,.7,0,g);o.rotation.x=-.3;[-2,2].forEach(x=>box(.09,.75,.09,dm('#fffaf0'),x,-.1,-.12,g));live(g,true);}
+ /* a small pond with stones around it, water lilies and two ducks */
+ {const g=group(-4.4,0,6.2,garden),disc=(rx,rz,y,c,x,z)=>{const o=add(new THREE.CircleGeometry(1,56),dm(c),x||0,y,z||0,g);o.rotation.x=-Math.PI/2;o.scale.set(rx,rz,1);o.receiveShadow=true;};
+  disc(2.42,1.3,.02,'#80c3d1');disc(2.05,.98,.04,'#6bb4c9',.1,.05);
+  for(let i=0;i<32;i++){const a=i/32*Math.PI*2,k=.14+(i*7%5)*.018,o=ball(k,std(['#d9cdb8','#c9bca6','#e6dcc9'][i%3]),Math.cos(a)*2.44,.03,Math.sin(a)*1.32,g);o.scale.set(1.2,.62,.95);o.rotation.y=-a;o.castShadow=o.receiveShadow=true;}
+  [[1.55,-.45,.3],[1.85,.05,.2],[-1.6,.42,.26]].forEach(([x,z,q],i)=>{const o=add(new THREE.CircleGeometry(q,24,.3,5.7),dm('#5da862'),x,.065,z,g);o.rotation.set(-Math.PI/2,0,i*2);if(i!==1){for(let j=0;j<6;j++){const f=ball(.075,std('#f5b7b1'),x+Math.cos(j*1.05)*.07,.12,z+Math.sin(j*1.05)*.07,g);f.scale.set(.8,.9,.8);}ball(.05,std('#f2c14e'),x,.17,z,g);}});
+  const duck=(k,c)=>{const d=group(0,0,0,g),m=std(c),o=std('#f0953f');d.scale.setScalar(k);ball(.24,m,0,.13,0,d).scale.set(.85,.68,1.3);const q=ball(.12,m,0,.2,-.3,d);q.scale.set(.7,.6,1);ball(.145,m,0,.42,.22,d);ball(.07,o,0,.39,.38,d).scale.set(1.1,.45,1.2);[-1,1].forEach(e=>{ball(.022,ink2,e*.075,.46,.33,d);ball(.15,m,e*.17,.17,-.04,d).scale.set(.35,.6,1.15);});shady(d);return live(d);},A=duck(1.15,'#fffaf0'),B=duck(.7,'#f2c14e');
+  lawnTicks.push(t=>{[[A,0],[B,-1.05]].forEach(([d,q],i)=>{const s=t*.32+q;d.position.set(Math.cos(s)*1.15,.03+Math.sin(t*2.4+i)*.012,Math.sin(s)*.62);d.rotation.y=Math.atan2(-Math.sin(s)*1.15,Math.cos(s)*.62);});});}
+ /* an ice cream cart */
+ {const g=group(-10.9,0,3.1,garden),cr=std('#fff6e2'),te=std('#4fa9a2'),re=std('#e4572e');g.rotation.y=.55;box(1.7,.75,.85,cr,0,.42,0,g);box(1.74,.16,.89,te,0,.5,0,g);box(1.86,.08,1.02,wood,0,1.17,0,g);
+  [-.55,.55].forEach(x=>{const w=add(new THREE.TorusGeometry(.32,.05,10,28),ink2,x,.37,.5,g);w.scale.z=.8;ball(.07,re,x,.37,.5,g);for(let i=0;i<3;i++){const o=add(new THREE.CylinderGeometry(.016,.016,.62,6),cr,x,.37,.5,g);o.rotation.z=i*Math.PI/3;}});
+  add(new THREE.CylinderGeometry(.035,.035,1.5,10),cr,0,1.95,-.1,g);for(let i=0;i<10;i++)add(new THREE.ConeGeometry(1.3,.5,2,1,true,i*Math.PI/5,Math.PI/5),dm(i%2?'#fffdf7':'#4fa9a2',{side:THREE.DoubleSide}),0,2.75,-.1,g);ball(.07,re,0,3.02,-.1,g);
+  [['#f5b7b1',-.6],['#fff6e2',-.36],['#8c5a3c',-.12]].forEach(([k,x])=>{const o=add(new THREE.ConeGeometry(.08,.24,14),std('#d9a05b'),x,1.36,.22,g);o.rotation.x=Math.PI;ball(.1,std(k),x,1.53,.22,g);});box(.62,.05,.16,wood,-.36,1.26,.22,g);box(.5,.24,.4,te,.45,1.25,0,g);
+  const sg=add(new THREE.PlaneGeometry(1.1,.3),std('#ffffff',{map:tex(canvas(440,120,(q,w,h)=>{q.fillStyle='#e4572e';q.fillRect(0,0,w,h);q.fillStyle='#fff6e2';q.font='700 74px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Ice cream',w/2,h/2+4);}))}),0,.9,.431,g);shady(g);sg.castShadow=false;}
+ /* two swings, one with a child on it */
+ {const g=group(8.1,0,9.1,W),re=std('#e4572e'),cr=std('#fff6e2'),rope=std('#b98f5a');g.rotation.y=-.18;const rod=(a,b,r,m,par)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=add(new THREE.CylinderGeometry(r,r,A.distanceTo(B),12),m,0,0,0,par);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());};
+  [-1.75,1.75].forEach(x=>{[-.8,.8].forEach(z=>rod([x*1.06,0,z],[x,2.6,0],.075,re,g));rod([x*1.03,1.05,-.48],[x*1.03,1.05,.48],.05,cr,g);});rod([-1.95,2.6,0],[1.95,2.6,0],.085,cr,g);shady(g);
+  const seat=x=>{const p=group(x,2.55,0,g),h=group(0,0,0,p);[-.36,.36].forEach(d=>rod([d,0,0],[d,-1.95,0],.018,rope,h));box(.86,.07,.36,wood,0,-1.99,0,h);shady(h);live(h);return p;},one=seat(-.82),two=seat(.82);
+  const kid=person(one,0,0,0,.92,'#e8b48c','#2b2422','#4fa9a2','#f2c14e',1);kid.g.position.y=-1.94;done(kid);kid.L.rotation.set(-2.35,0,-.32);kid.R.rotation.set(-2.35,0,.32);
+  dayTicks.push(t=>{const s=Math.sin(t*1.9);one.rotation.x=s*.5;kid.head.rotation.x=-s*.18;two.rotation.x=Math.sin(t*1.4+1)*.06;});}
  /* on the home page only this small island shows, on the plain blue */
  {const g=group(0,0,0,mini);g.rotation.y=Q;const a=land(10.2,10.4,LAWN,-.5,'#86ad66',g),b=land(10.7,11.2,-.45,-1.3,'#e9c793',g);[a,b].forEach(o=>{o.scale.set(1.24,1,1.03);o.position.z=-.9;});}
  dayTicks.concat(lawnTicks).forEach(f=>f(0));
