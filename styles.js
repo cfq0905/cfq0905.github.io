@@ -38,7 +38,7 @@ rings.forEach((ring,i)=>{
  const s=room.S[i],k=canvas(1024,176,()=>{}),t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();
  const o=new THREE.Mesh(new THREE.PlaneGeometry(4,.6875),basic('#ffffff',{map:t,transparent:true,alphaTest:.05,fog:false}));
  let was;
- const draw=()=>{const q=k.getContext('2d'),v=was=been(ring);q.clearRect(0,0,1024,176);q.font='700 112px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
+ const draw=()=>{const q=k.getContext('2d'),v=was=been(ring);q.clearRect(0,0,1024,176);q.font=dark?'700 112px "Chakra Petch",Arial,sans-serif':'600 114px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
   const w=q.measureText(s.name).width+84,x=512-w/2;
   /* by day a visited sign turns dark blue, at night it goes dim */
   q.fillStyle=dark?'#080a1a':v?'#141b2d':'#ffffff';
@@ -167,7 +167,7 @@ window.setLook=on=>{
  document.body.classList.toggle('cy',on);
  drawSigns();
  /* again once the lettering of this look has loaded */
- if(document.fonts)document.fonts.load('700 112px "Chakra Petch"').then(drawSigns,()=>{});
+ if(document.fonts)document.fonts.load(on?'700 112px "Chakra Petch"':'600 114px Gabarito').then(drawSigns,()=>{});
 };
 room.draw=(t,dt)=>{
  signs.forEach(s=>s.tick());
