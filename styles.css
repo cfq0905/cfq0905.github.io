@@ -52,3 +52,12 @@
 #dj button:focus-visible{outline:3px solid #fcee0a;outline-offset:2px}
 @media(max-width:640px){#dj{bottom:190px;width:calc(100% - 28px);box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px}#dj button{font-size:14px;padding:6px 4px;min-height:52px}}
 @media(pointer:coarse){#dj button i{display:none}}
+/* the ice cream flavours, only on the island */
+#ice{position:fixed;z-index:6;left:50%;bottom:104px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,142px);gap:8px;padding:12px;background:rgba(255,253,247,.96);border-radius:16px;box-shadow:0 10px 28px rgba(20,27,45,.22)}
+#ice[hidden]{display:none}
+#ice button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border:0;border-radius:10px;background:#f6ecd8;color:#26303d;font:600 17px/1.2 Gabarito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#ice button:hover{background:#efdfc0}
+#ice button:active{transform:scale(.96)}
+#ice button i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(38,48,61,.14)}
+#ice button:focus-visible{outline:3px solid #c9431f;outline-offset:2px}
+@media(max-width:640px){#ice{bottom:88px;width:calc(100% - 28px);box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}#ice button{font-size:14px;padding:6px 7px;gap:6px}#ice button i{width:18px;height:18px}}
