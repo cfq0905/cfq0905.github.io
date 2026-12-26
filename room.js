@@ -219,7 +219,7 @@ const OB=[[-7,-6.2,2.5,5.7],[-7,-6.3,-4.1,.5],[-5.3,-1.9,-7,-5.7],[-.55,2.55,-7,
 const atTable=(x,z)=>{const a=x-.3,b=z-.3;return Math.abs(a-b)<3.6&&Math.abs(a+b)<1.95;};
 /* styles.js can swap the walking area, half is its size from the middle */
 let area=null,half=6.5;
-const free=(x,z)=>area?area(x,z):!(window.room3D&&window.room3D.solid&&window.room3D.solid(x,z))&&x>-6.4&&x<6.6&&z>-6.4&&z<6.6&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
+const free=(x,z)=>area?area(x,z):x>-6.4&&x<6.6&&z>-6.4&&z<6.6&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.15);for(let i=1;i<=n;i++)if(!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
 /* shortest walk on a grid of half steps, then straightened */
 const plan=(from,to)=>{
@@ -244,7 +244,7 @@ const visited=new Set();
 const panel=$('#panel'),pbody=$('#pbody'),prompt=$('#prompt'),toastEl=$('#toast');
 let toastT=0;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),3800);};
 const updPrompt=()=>{
- if((extra||near!==null)&&open===null&&!introOn){prompt.hidden=false;prompt.innerHTML=extra?`${extra.label}<i>E</i>`:`Open <b>${S[near].name}</b><i>E</i>`;}
+ if((extra||near!==null)&&open===null&&!introOn){prompt.hidden=false;prompt.classList.toggle('odd',!!(extra&&extra.odd));prompt.innerHTML=extra?`${extra.label}<i>E</i>`:`Open <b>${S[near].name}</b><i>E</i>`;}
  else prompt.hidden=true;
 };
 const openP=i=>{
@@ -272,7 +272,7 @@ let greeted=false;const W4=()=>window.room3D||{};
 window.setRoom=on=>{
  introOn=!on;target=null;pending=null;closeP();
  rings.forEach(r=>r.visible=on);
- if(on&&!greeted){greeted=true;setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tap the floor or an object to walk, pinch to zoom':'Walk to a glowing ring, then press E'),900);setTimeout(()=>{if(!introOn&&open===null&&!W4().ride&&!W4().travelled)toast('Jump into the big portal to visit another world');},6500);}
+ if(on&&!greeted){greeted=true;setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tap the floor or an object to walk, pinch to zoom':'Walk to a glowing ring, then press E'),900);setTimeout(()=>{if(!introOn&&open===null&&W4().hint)W4().hint();},6500);}
 };
 
 /* keyboard */
@@ -399,7 +399,7 @@ const step=()=>{
  wk.forEach((k,i)=>{if(wkT[i]>0){wkT[i]-=dt;k.position.y=.99;}else k.position.y=1.02;});
 
  /* zooming out moves the view from the robot towards the middle of the room */
- foc.copy(W3.ride?W3.ride.at:P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));
+ foc.copy(W3.ride?W3.ride.at:P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));if(W3.pan)foc.add(W3.pan);
  want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  const cut=W3.cut;W3.cut=false;
  camR.lerp(want,cut?1:1-Math.exp(-dt*4));
@@ -438,7 +438,7 @@ const step=()=>{
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
 const walkOn=(f,h,far)=>{area=f;half=h||6.5;zfar=far||1.9;size();target=null;pending=null;path=[];if(!free(P.position.x,P.position.z))P.position.set(2.7,0,3.2);};
-window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,toast,remeasure:()=>{lbls[0].w=0;}};
+window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,toast,free,clear,zoomNow:()=>userZoom,busy:()=>!!target||open!==null,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
 };
