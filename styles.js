@@ -152,8 +152,10 @@ const join=root=>{root.updateWorldMatrix(true,true);const back=root.matrixWorld.
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));const m=new THREE.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;root.add(m);});};
 /* the bright room stands on a small island by the sea in Penang, with the bridge behind it. The island uses the smooth shapes and the colours of the room: its wood, cream, red, teal and wall blue */
 const seaside=new THREE.Group(),cosy=new THREE.Group(),mini=new THREE.Group(),dayTicks=[];scene.add(seaside,cosy);cosy.add(mini);
-/* by day there is no room: every section is a small open hut on the island. For each: its middle in the room, its place on the island (right, towards the visitor) and how far it turns to the middle */
-const Q=Math.PI/4,isle={about:[-6.7,4.1,-10.1,2.7,.92,1],awards:[-6.65,-1.8,-7.4,-6.5,.45,1],experience:[-3.6,-6.4,0,-9.4,0,0],music:[1,-6.2,7.5,-6.4,-.45,0],contact:[5.2,-6.7,10,2.3,-.8,0]};
+/* by day there is no room: every section is a small open hut on the island. For each: its middle in the room, its place on the half circle in degrees, where 0 is the top, and if it came from the left wall */
+const Q=Math.PI/4,isle={about:[-6.7,4.1,-73,1],awards:[-6.65,-1.8,-37,1],experience:[-3.6,-6.4,0,0],music:[1,-6.2,37,0],contact:[5.2,-6.7,73,0]};
+/* they stand in a half circle around the table and all face it */
+Object.values(isle).forEach(a=>{const [cx,cz,deg,left]=a,k=deg*Math.PI/180,R=10.5+Math.abs(deg)*.011;a.splice(0,4,cx,cz,Math.sin(k)*R,.42-Math.cos(k)*R,-k,left);});
 const extra={},homes=room.S.map(s=>[...s.spot]);Object.keys(isle).forEach(id=>{extra[id]=new THREE.Group();spots[id].add(extra[id]);});
 const toIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-cx,b=z-cz;return [(wx+wz)*Math.SQRT1_2+a*Math.cos(r)+b*Math.sin(r),(wz-wx)*Math.SQRT1_2-a*Math.sin(r)+b*Math.cos(r)];};
 const fromIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-(wx+wz)*Math.SQRT1_2,b=z-(wz-wx)*Math.SQRT1_2;return [cx+a*Math.cos(r)-b*Math.sin(r),cz+a*Math.sin(r)+b*Math.cos(r)];};
@@ -161,9 +163,9 @@ const blocks=[['about',0],['awards',1],['experience',2],['music',3],['music',4]]
 const onIsle=(x,z)=>{const u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;if(Math.hypot(u/12.6,(v-.3)/9.8)>1||room.atTable(x,z)||(x>4.25&&x<6.35&&z>-.85&&z<1.25))return false;if(Math.abs(u+4.8)<3.3&&v>5.7&&v<6.9)return false;if(Math.abs(u-7)<1.75&&v>4.1&&v<6.7)return false;
  return !blocks.some(([id,o])=>{const [a,b]=fromIsle(id,x,z);return a>o[0]-.35&&a<o[1]+.35&&b>o[2]-.35&&b<o[3]+.35;});};
 const settle=day=>{Object.keys(isle).forEach(id=>{const g=spots[id];extra[id].visible=day;if(day){const [x,z]=toIsle(id,0,0);g.position.set(x,0,z);g.rotation.y=(isle[id][5]?-Q:Q)+isle[id][4];}else{g.position.set(0,0,0);g.rotation.y=0;}});
- const call=room.S.find(s=>s.id==='contact');call.html=day?call.html.replace('Door, contact','Telephone booth, contact').replace('Knock knock','Ring ring'):call.html.replace('Telephone booth, contact','Door, contact').replace('Ring ring','Knock knock');
+ const call=room.S.find(s=>s.id==='contact');call.html=day?call.html.replace('Door, contact','Telephone, contact').replace('Knock knock','Ring ring'):call.html.replace('Telephone, contact','Door, contact').replace('Ring ring','Knock knock');
  room.S.forEach((s,i)=>{const h=day&&isle[s.id]?toIsle(s.id,...homes[i]):homes[i];s.spot[0]=h[0];s.spot[1]=h[1];rings[i].position.x=h[0];rings[i].position.z=h[1];});
- room.walkOn(day?onIsle:null,day?13:6.5,day?2.4:1.9);room.wide=day?29:20;room.setZoom(day?(innerWidth<innerHeight*.8?2.8:1.85):1.4);};
+ room.walkOn(day?onIsle:null,day?13:6.5,day?2.4:1.9);room.wide=day?29:20;room.setZoom(day?(innerWidth<innerHeight*.8?3.15:1.85):1.4);};
 const haze=new THREE.Fog('#9ccdec',40,110);
 const daytime=()=>{
  const mats={},dm=(c,o)=>mats[c+(o?'+':'')]||(mats[c+(o?'+':'')]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));
@@ -203,7 +205,7 @@ const daytime=()=>{
  const tree=(x,z,s,y,par)=>{y=y===undefined?LAWN:y;const g=group(x,y,z,par);g.scale.setScalar(s);g.rotation.y=rnd()*6;add(new THREE.CylinderGeometry(.12,.17,1.3,7),dm('#7a5136'),0,.65,0,g);[[0,1.9,0,.95],[.55,1.55,.2,.62],[-.5,1.6,-.15,.66],[.05,2.5,-.05,.6]].forEach(([a,b,c,r],i)=>add(new THREE.SphereGeometry(r,20,14),dm(['#5da862','#4b9457','#5da862','#68b26a'][i]),a,b,c,g));casts(g);};
  const bush=(x,z,s,c)=>{const g=group(x,LAWN,z);g.scale.setScalar(s);[[0,.22,0,.42],[.38,.16,.1,.3],[-.36,.17,.08,.32]].forEach(([a,b,d,r],i)=>add(new THREE.SphereGeometry(r,16,12),dm(i?'#5da862':'#4b9457'),a,b,d,g));if(c)for(let i=0;i<9;i++){const a=rnd()*6.28,r=.08+rnd()*.34;add(new THREE.SphereGeometry(.085,6,5),dm(c),Math.cos(a)*r,.22+Math.sqrt(Math.max(.01,.18-r*r))*1.02,Math.sin(a)*r,g);}casts(g);};
  const garden=group(0,0,0,cosy);garden.rotation.y=Q;
- [[-12.3,-2.6,1.1],[-3.6,-10.3,1.1],[3.7,-10.4,1.1],[12.4,-2.9,1.1]].forEach(([x,z,k])=>tree(x,z,k,LAWN,garden));[[-10.2,-7.5,1.2],[10.2,-7.6,1.2],[.2,-11.7,1.1]].forEach(a=>tree(...a));
+ [[-10.3,-7.2,1.05],[-3.6,-10.9,1.1],[3.7,-11,1.1],[10.4,-7.1,1.05]].forEach(([x,z,k])=>tree(x,z,k,LAWN,garden));[[-13.4,-2.6,1.05],[13.5,-2.2,1.05]].forEach(a=>tree(...a));
  palm(-15.2,-1.9,4.4,-.4);palm(-16.8,1.6,3.5,-.5,SAND);palm(15.2,-2.2,4.5,.4);palm(16.4,-5.2,3.6,.5,SAND);palm(-14,6.6,3.1,-.45);
  /* low flower beds along the open sides, never tall enough to hide the room */
  [[2.6,10.9,.8],[3.6,10,1.05],[8.4,8.1,1],[9.4,7.2,.75],[12.2,5.9,.95],[13,5.2,.7]].forEach(([x,z,k],i)=>{const c=['#f2c14e','#fbf7ef','#e4572e'];bush(-x-.1,z+.1,k,i%2?null:c[i/2]);bush(x+.35,z-.05,k*.95,i%2?c[(i-1)/2]:null);});
@@ -269,26 +271,27 @@ const daytime=()=>{
  /* the piano stands on a round stage under a string of lights */
  {const g=front('music',1,-6.95);const o=add(new THREE.CylinderGeometry(2.55,2.55,.06,56),[wood,std('#ffffff',{map:tex(canvas(512,512,(q,w)=>{for(let i=0;i<14;i++){q.fillStyle=['#c89a68','#bd8e5c','#d0a574'][i%3];q.fillRect(0,i*w/14,w,w/14);q.fillStyle='#94683f';q.fillRect(0,i*w/14,w,3);}}))}),wood],0,-.015,1.05,g);o.rotation.y=0;[-2.1,2.1].forEach(x=>cane(x,-.05,-.1,4.5,.12,'',g));cane(-2.35,4.4,-.1,4.7,.1,'x',g);
   const bulb=std('#fff2b8',{emissive:'#ffd98a',emissiveIntensity:.7});for(let i=1;i<12;i++){const u=i/12,x=-2.1+4.2*u,y=4.3-Math.sin(u*Math.PI*3)**2*.22;add(new THREE.SphereGeometry(.075,10,8),bulb,x,y+.32,.05,g);}}
- /* by day the door is a red telephone booth, like the old ones in George Town */
+ /* by day the door is an open-air telephone: a red back board with a round hood and two short sides */
  spots.contact.traverse(o=>{if(o.isMesh&&o.userData.st==='contact'&&o.geometry.type!=='PlaneGeometry')o.visible=false;});
- {const g=front('contact',5.2,-7),red=std('#d8402a',{roughness:.55}),dark=std('#b93321',{roughness:.6}),pale=std('#f6ead2'),ink=std('#26303d',{roughness:.5}),steel=std('#b9c4cc',{roughness:.4}),glass=std('#cdeef0',{transparent:true,opacity:.34,roughness:.15}),w=2,z=-.96,h=w/2;patio(2.9,-2.1,1.5,g);
-  box(w+.16,.3,w+.16,dark,0,-.03,z,g);[-1,1].forEach(a=>[-1,1].forEach(b=>box(.2,3.2,.2,red,a*(h-.1),.2,z+b*(h-.1),g)));
-  box(w,.95,w,red,0,3.36,z,g);box(w+.2,.1,w+.2,dark,0,3.3,z,g);box(w+.2,.12,w+.2,dark,0,4.26,z,g);
-  const dome=add(new THREE.SphereGeometry(1.32,32,12,0,Math.PI*2,0,Math.PI/2),red,0,4.36,z,g);dome.scale.set(.74,.3,.74);
-  /* back wall with the telephone */
-  box(w-.3,3.1,.08,pale,0,.25,z-h+.1,g);box(.62,.95,.2,ink,0,1.45,z-h+.24,g);add(new THREE.CylinderGeometry(.17,.17,.05,20),steel,.08,2.02,z-h+.37,g).rotation.x=Math.PI/2;box(.12,.62,.13,ink,-.42,1.65,z-h+.3,g);[1.62,2.2].forEach(y=>box(.19,.16,.22,ink,-.42,y,z-h+.34,g));box(1.3,.07,.42,wood,0,1.28,z-h+.34,g);
-  /* windows: glass with thin red bars on the front and both sides */
-  [0,1,2].forEach(k=>{const f=group(0,0,z,g);f.rotation.y=[0,Math.PI/2,-Math.PI/2][k];const q=h-.09;box(w-.4,2.75,.03,glass,0,.5,q,f);box(w-.36,.3,.09,red,0,.24,q,f);[-.44,.44].forEach(x=>box(.06,2.8,.07,red,x,.5,q,f));for(let i=1;i<7;i++)box(w-.36,.055,.07,red,0,.5+i*.4,q,f);
-   if(k){const s=add(new THREE.PlaneGeometry(1.62,.42),basic('#ffffff',{map:tex(canvas(384,100,(q,W,H)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,W,H);q.fillStyle='#26303d';q.font='700 50px Figtree,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('TELEPHONE',W/2,H/2+3);}))}),0,3.84,h+.012,f);s.userData.flat=true;}});
-  box(.06,.5,.1,steel,h-.32,1.5,.1,g);}
+ {const g=front('contact',5.2,-7),red=std('#d8402a',{roughness:.55,side:THREE.DoubleSide}),dark=std('#b93321',{roughness:.6}),pale=std('#f6ead2'),ink=std('#26303d',{roughness:.5}),steel=std('#c3ccd3',{roughness:.4});patio(3,-1.5,1.5,g);
+  box(2.3,.16,1.15,dark,0,-.03,-.5,g);box(2.1,3.25,.14,red,0,.1,-.92,g);box(1.72,2.5,.05,pale,0,.7,-.83,g);
+  /* short sides with a rounded front, so it stays open */
+  {const f=new THREE.Shape();f.moveTo(0,0);f.lineTo(.12,0);f.quadraticCurveTo(.4,.1,.42,.7);f.quadraticCurveTo(.45,1.5,.9,2.05);f.lineTo(0,2.05);const e=new THREE.ExtrudeGeometry(f,{depth:.1,bevelEnabled:false,curveSegments:12});[-1.05,.95].forEach(x=>{const o=add(e,red,x,1.3,-.95,g);o.rotation.y=-Math.PI/2;o.position.x=x+.1;});}
+  /* hood */
+  {const o=add(new THREE.CylinderGeometry(1.05,1.05,.98,40,1,true,-Math.PI/2,Math.PI),red,0,3.33,-.46,g);o.rotation.x=-Math.PI/2;const q=add(new THREE.CircleGeometry(1.05,40,0,Math.PI),red,0,3.33,-.94,g);q.scale.y=1;const rim=add(new THREE.TorusGeometry(1.05,.05,10,40,Math.PI),dark,0,3.33,.03,g);rim.scale.y=1;}
+  /* the telephone, a shelf and a phone book */
+  box(.8,1.15,.24,ink,.12,1.5,-.7,g);box(.62,.3,.05,steel,.12,2.24,-.57,g);for(let i=0;i<12;i++)box(.12,.1,.05,steel,-.04+(i%3)*.16,1.72+(i/3|0)*.125,-.57,g);
+  box(.15,.72,.15,ink,-.5,1.72,-.62,g);[1.68,2.32].forEach(y=>box(.23,.2,.27,ink,-.5,y,-.58,g));
+  add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.5,1.7,-.55),new THREE.Vector3(-.3,1,-.4),new THREE.Vector3(0,1.5,-.6)),16,.03,6),steel,0,0,0,g);
+  box(1.7,.09,.55,wood,0,1.2,-.6,g);box(.42,.1,.34,std('#f2c14e'),.52,1.29,-.52,g);}
  Object.values(extra).forEach(g=>{join(g);shady(g).traverse(o=>{if(o.isMesh&&o.material.transparent)o.castShadow=false;});});
  /* sandy roads from the rug in the middle to every hut, and one down to the beach */
  const sandy=dm('#e9c793'),trod=[],spotOn=(r,x,z)=>{const o=add(new THREE.CircleGeometry(r,48),sandy,x,.004,z,garden);o.rotation.x=-Math.PI/2;o.receiveShadow=true;};
  const road=(x0,z0,x1,z1,b,w,par)=>{const P=[],I=[],n=30,mx=(x0+x1)/2-(z1-z0)*b,mz=(z0+z1)/2+(x1-x0)*b;for(let i=0;i<=n;i++){const t=i/n,x=(1-t)*(1-t)*x0+2*t*(1-t)*mx+t*t*x1,z=(1-t)*(1-t)*z0+2*t*(1-t)*mz+t*t*z1,dx=2*(1-t)*(mx-x0)+2*t*(x1-mx),dz=2*(1-t)*(mz-z0)+2*t*(z1-mz),d=Math.hypot(dx,dz)||1;trod.push([x,z]);P.push(x-dz/d*w,0,z+dx/d*w,x+dz/d*w,0,z-dx/d*w);if(i<n){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}}add(geoOf(P,I),dm('#e9c793',{side:THREE.DoubleSide}),0,.002,0,par||garden).receiveShadow=true;};
- spotOn(3.8,0,.42);room.S.forEach((s,i)=>{if(!isle[s.id])return;const [x,z]=toIsle(s.id,...homes[i]),u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;road(0,.42,u,v,u<-1?.1:u>1?-.1:0,.6);spotOn(1,u,v);});
+ spotOn(3.8,0,.42);room.S.forEach((s,i)=>{if(!isle[s.id])return;const [x,z]=toIsle(s.id,...homes[i]),u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;road(0,.42,u,v,0,.6);spotOn(1,u,v);});
  road(0,2,.3,12.4,.05,.65,W);
  /* small tufts of grass and tiny flowers, so the open grass is not bare */
- {const g=group(0,0,0,garden),blade=new THREE.ConeGeometry(.045,.3,5);let n=0,k=0;while(n<40&&k++<600){const a=rnd()*6.28,r=4+rnd()*8,u=Math.cos(a)*r,v=Math.sin(a)*r*.8;if(!onIsle((u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2)||trod.some(([x,z])=>Math.hypot(x-u,z-v)<1.1))continue;n++;
+ {const g=group(0,0,0,garden),blade=new THREE.ConeGeometry(.045,.3,5);let n=0,k=0;while(n<40&&k++<600){const a=rnd()*6.28,r=4+rnd()*8,u=Math.cos(a)*r,v=Math.sin(a)*r*.8;if(!onIsle((u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2)||trod.some(([x,z])=>Math.hypot(x-u,z-v)<1.1)||Object.values(isle).some(a=>Math.hypot(a[2]-u,a[3]-v)<3.3))continue;n++;
    if(n%3)[-.09,0,.1].forEach((d,i)=>{const o=add(blade,dm(i%2?'#6fa653':'#7bb35c'),u+d,.1,v+(i-1)*.05,g);o.rotation.z=-d*3;});
    else [[0,0],[.2,.1],[-.12,.19]].forEach(([d,e])=>{add(new THREE.CylinderGeometry(.012,.012,.16,5),dm('#6fa653'),u+d,.06,v+e,g);add(new THREE.SphereGeometry(.06,8,6),dm(['#fbf7ef','#f2c14e','#f0a77f'][n/3%3|0]),u+d,.16,v+e,g);});}}
  /* round woven rug */
@@ -299,7 +302,7 @@ const daytime=()=>{
  /* a surfboard stands in the grass, plants beside the piano and the door */
  {const f=new THREE.Shape();f.moveTo(0,0);f.bezierCurveTo(.42,.1,.46,1.5,.0,2.75);f.bezierCurveTo(-.46,1.5,-.42,.1,0,0);const b=group(-15.6,-.65,4.3,W),put=(k,z,m)=>{const o=add(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:20}),m,0,(1-k)*1.4,z,b);o.scale.set(k,k,1);};b.rotation.set(-.12,.45,-.1);put(1,0,std('#fff6e2',{roughness:.5}));put(.8,.018,std('#4fa9a2',{roughness:.5}));put(.56,.036,std('#fff6e2',{roughness:.5}));shady(b);}
  const pot=(x,z,s,c)=>{const g=group(x,0,z,garden);g.scale.setScalar(s);add(new THREE.CylinderGeometry(.34,.25,.55,14),dm(c),0,.275,0,g);add(new THREE.CylinderGeometry(.37,.37,.09,14),dm(c),0,.56,0,g);for(let i=0;i<9;i++){const a=i*2.4,o=add(frond,dm(i%2?'#5da862':'#4b9457',{side:THREE.DoubleSide}),0,.6+i*.06,0,g);o.rotation.set(-.75-(i%3)*.12,a,0,'YXZ');o.scale.set(.6,.6,.42);}casts(g);};
- pot(2.65,-8.6,.95,'#c99a63');pot(-2.65,-8.5,.8,'#e4572e');
+ pot(2.65,-9.4,.95,'#c99a63');pot(-2.65,-9.3,.8,'#e4572e');
  /* a picnic blanket on the right */
  {const g=group(7,0,5.4,W);g.rotation.y=-.25;const o=add(new THREE.BoxGeometry(2.9,.03,2.1),std('#ffffff',{map:tex(canvas(256,192,(q,w,h)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.fillStyle='#e4572e';for(let i=0;i<8;i+=2)q.fillRect(i*32,0,32,h);for(let i=0;i<6;i+=2)q.fillRect(0,i*32,w,32);}))}),0,.0,0,g);
   box(.7,.36,.46,std('#b98350'),-.75,.02,-.45,g);box(.74,.06,.5,std('#97613a'),-.75,.38,-.45,g);add(new THREE.TorusGeometry(.28,.03,8,18,Math.PI),wood,-.75,.42,-.45,g);
