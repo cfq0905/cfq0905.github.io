@@ -32,7 +32,7 @@ const S=[
 {id:'about',name:'About me',spot:[-5.2,4.1],lbl:[-6.9,3.7,4.1],html:`<img class="me" src="me.webp" alt="Chon Feng Qi"><p class="tag">Photo wall, about me</p><h2>Hi, I'm Chon Feng Qi</h2><p>I'm from Bayan Lepas, Penang. I work with AI, robots and code, and I play piano when I need a break.</p><ul>${li('INTI International College Penang','Cambridge A-Levels, Jan 2025 to Jun 2026. A* in Chemistry, Physics and Pure Mathematics, A in Further Mathematics')}${li('Han Chiang High School','IGCSE, Jan 2020 to Dec 2024')}${li('Code and AI','Python, C++, PyTorch, Streamlit',teal)}${li('Hardware','Arduino, Microbit, ESP32, 3D printing, LEGO robotics',teal)}${li('Courses',CV.courses,teal)}${li('Languages','English, Chinese, Malay',teal)}</ul>`},
 {id:'awards',name:'Awards',spot:[-5,-1.8],lbl:[-6.9,3.7,-1.8],html:`<p class="tag">Trophy wall, awards</p><h2>Honors and awards</h2><ul>${li('Bronze Medal, IOAI 2026','International Olympiad in Artificial Intelligence, representing Malaysia in Astana, Kazakhstan',bronze)}</ul><h3>Artificial Intelligence (AI)</h3><ul>${[0,1,2].map(aw).join('')}</ul><h3>Computing</h3><ul>${[3,4,5].map(aw).join('')}</ul><h3>Robotics</h3><ul>${li('FIRST LEGO League (FLL), Malaysia','Silver Champion’s Award, 2022',silver)}${li('FIRST LEGO League (FLL), Asia Pacific','2nd in Robot Design, 4th in Robot Performance, Australia, 2023',silver)}</ul><h3>Other awards</h3><ul>${[6,7].map(aw).join('')}</ul>`},
 {id:'projects',name:'Projects',spot:[1.75,1.75],lbl:[.3,2.75,.3],html:`<p class="tag">Model table, projects</p><h2>Two ideas in miniature</h2><ul>${CV.projects.map(p=>`<li><span class="dot" style="background:${p[3]}"></span><div><strong>${p[0]}</strong><small>${p[1]}</small>${p[2]}</div></li>`).join('')}</ul>`},
-{id:'teaching',name:'Teaching',spot:[-3.6,-4.6],lbl:[-3.6,3.7,-6.9],html:`<p class="tag">Workbench, teaching</p><h2>Leadership and teaching</h2><ul>${li('Robotics and Programming Teacher and Coach','Assassins Robotics, part-time, Jan 2025 to present. I teach robotics, Python, Arduino and Microbit, and coach students for the FIRST LEGO League Challenge.')}${li('Contributor, Testing Team and Author',out(LINK.aicc,'AI Community Contest (AICC)')+', Aug 2026 to present. I write and test problems for this monthly IOAI-style contest.')}${li('Team Leader and Programmer','FIRST LEGO League team, Han Chiang High School, 2022 and 2023')}${li('President, school Robotics Club','2023')}</ul><button class="btn" id="wake">Wake the robot</button>`},
+{id:'experience',name:'Experience',spot:[-3.6,-4.6],lbl:[-3.6,3.7,-6.9],html:`<p class="tag">Workbench, experience</p><h2>Experience</h2><ul>${li('Robotics and Programming Teacher and Coach','Assassins Robotics, part-time, Jan 2025 to present. I teach robotics, Python, Arduino and Microbit, and coach students for the FIRST LEGO League Challenge.')}${li('Contributor, Testing Team and Author',out(LINK.aicc,'AI Community Contest (AICC)')+', Aug 2026 to present. I write and test problems for this monthly IOAI-style contest.')}${li('Team Leader and Programmer','FIRST LEGO League team, Han Chiang High School, 2022 and 2023')}${li('President, school Robotics Club','2023')}</ul><button class="btn" id="wake">Wake the robot</button>`},
 {id:'music',name:'Music',spot:[1,-3.9],lbl:[1,3.7,-6.9],html:`<p class="tag">Piano, music</p><h2>The other keyboard</h2><ul>${li('ARSM Piano Diploma','ABRSM')}${li('Grade 8 Piano and Grade 8 Music Theory','Both with Merit')}${li('1st place, Pianist Class','Grand International Music Festival, Malaysia',gold)}${li('Silver Award','Represented Malaysia in China, August 2026',silver)}${li('Co-composer, school graduation song','2024. '+out(LINK.song,'Watch it on YouTube'))}</ul><p><strong>Try it:</strong> tap the keys or press A to K.</p><div class="keys">${'ASDFGHJK'.split('').map((k,i)=>`<button data-n="${i}" aria-label="Note ${i+1}">${k}</button>`).join('')}</div><button class="btn" id="tune">Play a little tune</button>`},
 {id:'contact',name:'Contact',spot:[5.2,-5.3],lbl:[5.2,3.7,-6.9],html:`<p class="tag">Door, contact</p><h2>Knock knock</h2><p>Want to talk about robots, AI or music? Find me here:</p><div class="pills"><a href="mailto:qfchon@gmail.com"><b>Email</b>qfchon@gmail.com</a><a href="${LINK.li}" target="_blank" rel="noopener"><b>LinkedIn</b>feng-qi-chon-785788365</a><a href="${LINK.gh}" target="_blank" rel="noopener"><b>GitHub</b>cfq0905</a></div>`}
 ];
@@ -113,8 +113,8 @@ box(.08,1.3,1.7,'#c79a63',-6.96,1.55,3.2);
 cyl(.14,.11,.24,'#e9eef0',-6.6,.7,5.4);ball(.2,'#5fae5a',-6.6,1.08,5.4);ball(.15,'#4e9a4a',-6.55,1.24,5.32);
 box(.36,.08,.5,'#e4572e',-6.6,.7,2.95);box(.33,.08,.45,'#3ec6b8',-6.6,.78,2.95);
 
-/* workbench with the robot, a laptop and a teaching screen */
-cur='teaching';
+/* workbench with the robot, a laptop and a screen */
+cur='experience';
 box(3.4,.1,1.2,'#6d7f8c',-3.6,1.1,-6.3);
 [[-5.2,-6.8],[-2,-6.8],[-5.2,-5.8],[-2,-5.8]].forEach(([x,z])=>box(.1,1.1,.1,'#4a5864',x,0,z));
 box(2.6,1.35,.08,'#16222c',-3.6,1.95,-6.97).userData.screen=true;
@@ -399,14 +399,14 @@ const step=()=>{
 
  /* small labels when a narrow screen shows the whole room */
  const tiny=innerWidth<=640&&userZoom>1.25;
- if(tiny!==LB.classList.contains('tiny')||!lbls[0].w){LB.classList.toggle('tiny',tiny);lbls.forEach(el=>{el.style.display='';el.w=el.offsetWidth;el.h=el.offsetHeight;});}
+ if(tiny!==LB.classList.contains('tiny')||!lbls[0].w){LB.classList.toggle('tiny',tiny);lbls.forEach(el=>{el.style.display='';const b=el.getBoundingClientRect();el.w=b.width;el.h=b.height;});}
  const shown=[];
  S.forEach((s,i)=>{
   pv.set(s.lbl[0],s.lbl[1],s.lbl[2]).project(cam);
   const el=lbls[i];
   const lx=(pv.x*.5+.5)*innerWidth,ly=(-pv.y*.5+.5)*innerHeight;
   /* hide labels that would sit on the title or the buttons */
-  if(pv.z>1||(ly<125&&(lx<Math.min(300,innerWidth*.6)||lx>innerWidth-170))){el.style.display='none';return;}
+  if(pv.z>1||(ly-el.h<70&&(lx-el.w/2<190||lx+el.w/2>innerWidth-150))){el.style.display='none';return;}
   el.style.display='';
   shown.push({el,x:lx,y:ly,y0:ly});
  });
@@ -414,7 +414,9 @@ const step=()=>{
  shown.sort((p,q)=>q.y0-p.y0).forEach((p,i)=>{
   for(let j=0;j<i;j++){const q=shown[j];if(Math.abs(p.x-q.x)<(p.el.w+q.el.w)/2+4&&Math.abs(p.y-q.y)<p.el.h+3){p.y=q.y-p.el.h-3;j=-1;}}
   p.el.up=(p.el.up||0)+((p.y0-p.y)-(p.el.up||0))*Math.min(1,dt*10);
-  p.el.style.transform=`translate(${p.x}px,${p.y0-p.el.up}px) translate(-50%,-100%)`;
+  /* whole screen pixels only, or the letters look smeared */
+  const r=devicePixelRatio||1,snap=v=>Math.round(v*r)/r;
+  p.el.style.transform=`translate(${snap(p.x-p.el.w/2)}px,${snap(p.y0-p.el.up-p.el.h)}px)`;
  });
 
  /* styles.js can take over the drawing */

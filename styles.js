@@ -60,11 +60,11 @@ const cyber=()=>{
  rug.forEach((r,i)=>{r.material=new THREE.MeshStandardMaterial({color:['#171b36','#1f2446','#171b36'][i],roughness:.6});});
  [[2.95,CY]].forEach(([r,c])=>{const o=add(new THREE.TorusGeometry(r,.035,6,72),basic(c),.3,.07,.3);o.rotation.x=Math.PI/2;});
  /* every bigger box gets a thin glowing outline in the colour of its corner */
- const edge={about:CY,awards:YE,projects:CY,teaching:GR,music:PK,contact:RD},em={};
+ const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},em={};
  meshes.forEach(({o,g})=>{const st=o.userData.st;if(!st||(o.parent!==scene&&!o.userData.edge)||!g.width||!g.depth||Math.max(g.width,g.height,g.depth)<.6)return;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),em[st]=em[st]||new THREE.LineBasicMaterial({color:edge[st],transparent:true,opacity:.75})));});
  bean.material=new THREE.MeshStandardMaterial({color:'#5a1fd0',roughness:.35,emissive:'#3a0fa0',emissiveIntensity:.5});
  room.seen='#5d6a9c';rings.forEach((r,i)=>{const c=edge[room.S[i].id];r.material.color.set(c);room.lbls[i].style.setProperty('--c',c);});
- /* the teaching screen shows a few lines of code */
+ /* the screen above the workbench shows a few lines of code */
  const code=canvas(520,270,(q,w,h)=>{q.fillStyle='#071a1a';q.fillRect(0,0,w,h);const L=[[0,'for robot in class:',GR],[1,'robot.learn("Python")','#d9fff0'],[1,'robot.build()','#d9fff0'],[1,'if robot.works():','#d9fff0'],[2,'celebrate()',YE]];q.font='600 34px Consolas,monospace';L.forEach(([a,s,c],i)=>{q.fillStyle=c;q.fillText(s,28+a*44,56+i*46);});});
  add(new THREE.PlaneGeometry(2.5,1.25),basic('#ffffff',{map:tex(code)}),-3.6,2.625,-6.92);
  /* robot: visor strip and glowing belt */
