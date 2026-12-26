@@ -151,7 +151,7 @@ const join=root=>{root.updateWorldMatrix(true,true);const back=root.matrixWorld.
  by.forEach(list=>{if(list.length<2)return;const P=[],N=[];list.forEach(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld).applyMatrix4(back);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);o.parent.remove(o);});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));const m=new THREE.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;root.add(m);});};
 /* the bright room stands on a small island by the sea in Penang, with the bridge behind it. The island uses the smooth shapes and the colours of the room: its wood, cream, red, teal and wall blue */
-const seaside=new THREE.Group(),cosy=new THREE.Group(),mini=new THREE.Group(),dayTicks=[];scene.add(seaside,cosy);cosy.add(mini);
+const seaside=new THREE.Group(),cosy=new THREE.Group(),mini=new THREE.Group(),dayTicks=[],lawnTicks=[];scene.add(seaside,cosy);cosy.add(mini);
 /* by day there is no room: every section is a small open hut on the island. For each: its middle in the room, its place on the half circle in degrees, where 0 is the top, and if it came from the left wall */
 const Q=Math.PI/4,isle={about:[-6.7,4.1,-73,1],awards:[-6.65,-1.8,-37,1],experience:[-3.6,-6.4,0,0],music:[1,-6.2,37,0],contact:[5.2,-6.7,73,0]};
 /* they stand in a half circle around the table and all face it */
@@ -160,10 +160,7 @@ const extra={},homes=room.S.map(s=>[...s.spot]);Object.keys(isle).forEach(id=>{e
 const toIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-cx,b=z-cz;return [(wx+wz)*Math.SQRT1_2+a*Math.cos(r)+b*Math.sin(r),(wz-wx)*Math.SQRT1_2-a*Math.sin(r)+b*Math.cos(r)];};
 const fromIsle=(id,x,z)=>{const [cx,cz,wx,wz,f,left]=isle[id],r=(left?-Q:Q)+f,a=x-(wx+wz)*Math.SQRT1_2,b=z-(wz-wx)*Math.SQRT1_2;return [cx+a*Math.cos(r)-b*Math.sin(r),cz+a*Math.sin(r)+b*Math.cos(r)];};
 const blocks=[['about',0],['awards',1],['experience',2],['music',3],['music',4]].map(([id,i])=>[id,room.OB[i]]).concat([['contact',[4.1,6.3,-9,-6.5]]]);
-/* the front of the island is a beach: this is where the grass ends */
-const sandFrom=x=>4.95+.28*Math.sin(x*.75+.6)+.14*Math.sin(x*1.7);
-const onIsle=(x,z)=>{const u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;if(Math.hypot(u/12.6,(v-.3)/9.8)>1||room.atTable(x,z)||(x>4.25&&x<6.35&&z>-.85&&z<1.25))return false;if(Math.abs(u+4.8)<3.3&&v>5.7&&v<6.9)return false;if(Math.abs(u-7)<1.75&&v>4.1&&v<6.7)return false;
- if((Math.abs(u+9.3)<2.1&&Math.abs(v-8.3)<1.5)||Math.hypot(u+4.2,v-9.1)<1.35||(Math.abs(u-6.6)<2.7&&Math.abs(v-8.9+(u-6.6)*.16)<.4))return false;
+const onIsle=(x,z)=>{const u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;if(Math.hypot(u/12.6,(v-.3)/9.8)>1||room.atTable(x,z)||(x>4.25&&x<6.35&&z>-.85&&z<1.25))return false;if(Math.abs(u+4.8)<3.3&&v>5.7&&v<6.9)return false;if(Math.abs(u-7.8)<2.6&&v>2.3&&v<5.7)return false;
  return !blocks.some(([id,o])=>{const [a,b]=fromIsle(id,x,z);return a>o[0]-.35&&a<o[1]+.35&&b>o[2]-.35&&b<o[3]+.35;});};
 const settle=day=>{Object.keys(isle).forEach(id=>{const g=spots[id];extra[id].visible=day;if(day){const [x,z]=toIsle(id,0,0);g.position.set(x,0,z);g.rotation.y=(isle[id][5]?-Q:Q)+isle[id][4];}else{g.position.set(0,0,0);g.rotation.y=0;}});
  const call=room.S.find(s=>s.id==='contact');call.html=day?call.html.replace('Door, contact','Telephone, contact').replace('Knock knock','Ring ring'):call.html.replace('Telephone, contact','Door, contact').replace('Ring ring','Knock knock');
@@ -210,8 +207,8 @@ const daytime=()=>{
  const garden=group(0,0,0,cosy);garden.rotation.y=Q;
  [[-10.3,-7.2,1.05],[-3.6,-10.9,1.1],[3.7,-11,1.1],[10.4,-7.1,1.05]].forEach(([x,z,k])=>tree(x,z,k,LAWN,garden));[[-13.4,-2.6,1.05],[13.5,-2.2,1.05]].forEach(a=>tree(...a));
  palm(-15.2,-1.9,4.4,-.4);palm(-16.8,1.6,3.5,-.5,SAND);palm(15.2,-2.2,4.5,.4);palm(16.4,-5.2,3.6,.5,SAND);palm(-14,6.6,3.1,-.45);
- /* low flower beds where the grass meets the beach */
- [[12.4,4.9,.95],[13.2,4.2,.7]].forEach(([x,z,k],i)=>{const c=['#f2c14e','#fbf7ef','#e4572e'];bush(-x-.1,z+.1,k,i%2?null:c[i/2]);bush(x+.35,z-.05,k*.95,i%2?c[(i-1)/2]:null);});
+ /* low flower beds along the open sides, never tall enough to hide the room */
+ [[2.6,10.9,.8],[3.6,10,1.05],[8.4,8.1,1],[9.4,7.2,.75],[12.2,5.9,.95],[13,5.2,.7]].forEach(([x,z,k],i)=>{const c=['#f2c14e','#fbf7ef','#e4572e'];bush(-x-.1,z+.1,k,i%2?null:c[i/2]);bush(x+.35,z-.05,k*.95,i%2?c[(i-1)/2]:null);});
 
 
 
@@ -294,7 +291,9 @@ const daytime=()=>{
  spotOn(3.8,0,.42);room.S.forEach((s,i)=>{if(!isle[s.id])return;const [x,z]=toIsle(s.id,...homes[i]),u=(x-z)*Math.SQRT1_2,v=(x+z)*Math.SQRT1_2;road(0,.42,u,v,0,.6);spotOn(1,u,v);});
  road(0,2,.3,12.4,.05,.65,W);
  /* small tufts of grass and tiny flowers, so the open grass is not bare */
- {const g=group(0,0,0,garden),blade=new THREE.ConeGeometry(.045,.3,5);let n=0,k=0;while(n<40&&k++<600){const a=rnd()*6.28,r=4+rnd()*8,u=Math.cos(a)*r,v=Math.sin(a)*r*.8;if(v>sandFrom(u)-.3||!onIsle((u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2)||trod.some(([x,z])=>Math.hypot(x-u,z-v)<1.1)||Object.values(isle).some(a=>Math.hypot(a[2]-u,a[3]-v)<3.3))continue;n++;
+ /* the dog and the cats run around the name on this track, so no grass grows there */
+ const track=new THREE.CatmullRomCurve3([[-8.8,5.3],[-7.4,7.2],[-4.4,8.1],[-1,7.8],[2,8.1],[4.7,8],[6.1,7],[5,5.9],[2.4,5.9],[.2,5.3],[-1.6,4.5],[-4.4,4.2],[-7.3,4.1]].map(([x,z])=>new THREE.Vector3(x,0,z)),true);track.arcLengthDivisions=400;track.getSpacedPoints(50).forEach(p=>trod.push([p.x,p.z]));
+ {const g=group(0,0,0,garden),blade=new THREE.ConeGeometry(.045,.3,5);let n=0,k=0;while(n<40&&k++<600){const a=rnd()*6.28,r=4+rnd()*8,u=Math.cos(a)*r,v=Math.sin(a)*r*.8;if(!onIsle((u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2)||trod.some(([x,z])=>Math.hypot(x-u,z-v)<1.1)||Object.values(isle).some(a=>Math.hypot(a[2]-u,a[3]-v)<3.3))continue;n++;
    if(n%3)[-.09,0,.1].forEach((d,i)=>{const o=add(blade,dm(i%2?'#6fa653':'#7bb35c'),u+d,.1,v+(i-1)*.05,g);o.rotation.z=-d*3;});
    else [[0,0],[.2,.1],[-.12,.19]].forEach(([d,e])=>{add(new THREE.CylinderGeometry(.012,.012,.16,5),dm('#6fa653'),u+d,.06,v+e,g);add(new THREE.SphereGeometry(.06,8,6),dm(['#fbf7ef','#f2c14e','#f0a77f'][n/3%3|0]),u+d,.16,v+e,g);});}}
  /* round woven rug */
@@ -306,46 +305,49 @@ const daytime=()=>{
  {const f=new THREE.Shape();f.moveTo(0,0);f.bezierCurveTo(.42,.1,.46,1.5,.0,2.75);f.bezierCurveTo(-.46,1.5,-.42,.1,0,0);const b=group(-15.6,-.65,4.3,W),put=(k,z,m)=>{const o=add(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:20}),m,0,(1-k)*1.4,z,b);o.scale.set(k,k,1);};b.rotation.set(-.12,.45,-.1);put(1,0,std('#fff6e2',{roughness:.5}));put(.8,.018,std('#4fa9a2',{roughness:.5}));put(.56,.036,std('#fff6e2',{roughness:.5}));shady(b);}
  const pot=(x,z,s,c)=>{const g=group(x,0,z,garden);g.scale.setScalar(s);add(new THREE.CylinderGeometry(.34,.25,.55,14),dm(c),0,.275,0,g);add(new THREE.CylinderGeometry(.37,.37,.09,14),dm(c),0,.56,0,g);for(let i=0;i<9;i++){const a=i*2.4,o=add(frond,dm(i%2?'#5da862':'#4b9457',{side:THREE.DoubleSide}),0,.6+i*.06,0,g);o.rotation.set(-.75-(i%3)*.12,a,0,'YXZ');o.scale.set(.6,.6,.42);}casts(g);};
  pot(2.65,-9.4,.95,'#c99a63');pot(-2.65,-9.3,.8,'#e4572e');
+ /* three friends sit around the blanket. They look around, drink, chat and wave */
+ const ball=(r,m,x,y,z,par)=>add(new THREE.SphereGeometry(r,20,14),m,x,y,z,par),ink2=std('#26303d',{roughness:.4});
+ const friends=par=>{const person=(x,z,turn,k,skin,hair,top,legs,bun)=>{const g=group(x,0,z,par),sk=std(skin),ha=std(hair),to=std(top),le=std(legs);g.rotation.y=turn;g.scale.setScalar(k);
+   const body=group(0,0,0,g);add(new THREE.CylinderGeometry(.19,.29,.62,20),to,0,.4,0,body);ball(.19,to,0,.7,0,body).scale.y=.6;ball(.33,le,0,.13,.02,body).scale.set(1,.42,.85);
+   [-1,1].forEach(d=>{const l=add(new THREE.CylinderGeometry(.105,.1,.52,12),le,d*.2,.12,.34,body);l.rotation.set(Math.PI/2,0,-d*-.85);const q=ball(.11,std('#fffaf0'),d*.02,.1,.5+d*.05,body);q.scale.set(1.3,.8,1);});
+   const head=group(0,.98,0,g);ball(.29,sk,0,.06,0,head);const cap=add(new THREE.SphereGeometry(.315,24,14,0,Math.PI*2,0,Math.PI*.52),ha,0,.09,-.03,head);cap.rotation.x=-.35;if(bun)ball(.14,ha,0,.38,-.17,head);if(bun===2)[-1,1].forEach(d=>ball(.12,ha,d*.3,-.02,-.1,head));
+   [-1,1].forEach(d=>{ball(.034,ink2,d*.105,.05,.27,head);const c=ball(.045,std('#f0a07c'),d*.175,-.03,.225,head);c.scale.z=.4;});const m=add(new THREE.TorusGeometry(.055,.013,6,14,Math.PI),ink2,0,-.03,.283,head);m.rotation.z=Math.PI;
+   const arm=d=>{const a=group(d*.21,.68,0,g);add(new THREE.CylinderGeometry(.07,.062,.4,12),to,0,-.18,0,a);ball(.075,sk,0,-.42,0,a);return a;};const L=arm(-1),R=arm(1);return {g,body,head,L,R};};
+  const done=q=>{[q.body,q.head,q.L,q.R].forEach(o=>{shady(o);live(o);});return q;};
+  const a=person(-1.75,.1,Math.PI/2-.25,1.2,'#e8b48c','#2b2422','#e4572e','#3b5878',0),b=person(.35,-1.55,.0,1.2,'#f1c6a0','#4a2f22','#4fa9a2','#f2e6d0',1),d=person(1.85,.15,-Math.PI/2+.3,.95,'#c98f66','#1f1b1a','#f2c14e','#5b7f95',2);
+  /* a cup for the first friend and a slice of watermelon for the second */
+  add(new THREE.CylinderGeometry(.065,.05,.17,14),std('#fffaf0'),0,-.46,.09,a.R).rotation.x=1.2;{const f=new THREE.Shape();f.absarc(0,0,.17,Math.PI,Math.PI*2);const w=group(0,-.47,.1,b.R);w.rotation.x=1.3;add(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:false}),std('#e8584f'),0,.05,0,w);const f2=new THREE.Shape();f2.absarc(0,0,.21,Math.PI,Math.PI*2);f2.absarc(0,0,.17,Math.PI*2,Math.PI,true);add(new THREE.ExtrudeGeometry(f2,{depth:.05,bevelEnabled:false}),std('#5da862'),0,.05,0,w);}
+  [a,b,d].forEach(done);const up=(t,every,at,len)=>{const s=((t+at)%every)/len;return s<1?Math.pow(Math.sin(s*Math.PI),.6):0;};
+  lawnTicks.push(t=>{const sip=up(t,7,0,2.4),bite=up(t,6,3,2),wave=up(t,8,5,3);
+   a.R.rotation.set(-.75-sip*1.45,0,-.1-sip*.35);a.L.rotation.set(-.6,0,-.25+Math.sin(t*1.7)*.08);a.head.rotation.set(-sip*.22,Math.sin(t*.6)*.4*(1-sip),0);
+   b.R.rotation.set(-.8-bite*1.35,0,-.1-bite*.4);b.L.rotation.set(-.7+Math.sin(t*2.1)*.15,0,-.2);b.head.rotation.set(bite*.12,Math.sin(t*.5+2)*.5*(1-bite),Math.sin(t*1.1)*.05);
+   d.R.rotation.set(-.5,0,.25+wave*(2.35+Math.sin(t*9)*.3));d.L.rotation.set(-.6,0,-.25);d.head.rotation.set(0,Math.sin(t*.8+1)*.35+wave*.4,wave*.12);
+   [a,b,d].forEach((q,i)=>{q.body.scale.y=1+Math.sin(t*2+i*2)*.012;q.head.position.y=.98+Math.sin(t*2+i*2)*.012;});d.g.position.y=Math.abs(Math.sin(t*4.5))*.05*wave;});};
+ /* a dog chases a cat, and a second cat chases the dog */
+ {const pet=(dog,coat,light,k)=>{const g=group(0,0,0,garden),m=std(coat),w=std(light);g.scale.setScalar(k);const b=group(0,.46,0,g);ball(.25,m,0,0,0,b).scale.set(.85,.86,1.75);ball(.19,w,0,-.05,.27,b).scale.set(.85,.95,.8);
+   const h=group(0,.24,.45,b);ball(.225,m,0,.05,0,h).scale.set(1,.95,.95);ball(dog?.12:.095,w,0,-.03,.19,h).scale.set(1,.75,dog?1.35:.8);ball(dog?.045:.028,dog?ink2:std('#e88f86'),0,dog?.02:.005,dog?.34:.265,h);[-1,1].forEach(d=>{ball(.032,ink2,d*.09,.1,.185,h);
+    if(dog){const e=ball(.12,std('#8a5630'),d*.2,.05,-.02,h);e.scale.set(.42,1.15,.75);e.rotation.z=d*.25;}else{const e=add(new THREE.ConeGeometry(.085,.17,4),m,d*.125,.27,-.01,h);e.rotation.z=-d*.2;}});
+   if(dog){const c=add(new THREE.TorusGeometry(.165,.03,8,22),std('#e4572e'),0,.13,.34,b);c.rotation.x=.9;ball(.045,std('#e8584f'),0,-.12,.3,h).scale.set(1,.4,1.3);}
+   const tail=group(0,.1,-.4,b);if(dog){const q=add(new THREE.CylinderGeometry(.035,.06,.36,10),m,0,.14,-.08,tail);q.rotation.x=-.6;ball(.045,w,0,.29,-.18,tail);}else{add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,0,0),new THREE.Vector3(0,.12,-.34),new THREE.Vector3(0,.52,-.26)),12,.042,8),m,0,0,0,tail);ball(.05,w,0,.52,-.26,tail);}
+   const legs=[[-.12,.27],[.12,.27],[-.12,-.27],[.12,-.27]].map(([x,z])=>{const l=group(x,-.1,z,b);add(new THREE.CylinderGeometry(.06,.048,.34,10),m,0,-.16,0,l);ball(.062,w,0,-.32,.02,l);shady(l);live(l);return l;});
+   [h,tail].forEach(o=>{shady(o);live(o);});const trunk=b.children.filter(o=>o.isMesh);trunk.forEach(o=>{o.castShadow=o.receiveShadow=true;o.userData.live=true;});return {g,b,h,tail,legs,dog};};
+  const cat=pet(false,'#ef9a4a','#fff3df',1),dog=pet(true,'#c98a4b','#fff3df',1.3),cat2=pet(false,'#8d97a3','#fbf7ef',.95),len=track.getLength(),P=new THREE.Vector3(),T=new THREE.Vector3(),me=room.bod.parent.position;
+  const run=(q,s,t,k,lane)=>{const u=((s/len)%1+1)%1;track.getPointAt(u,P);track.getTangentAt(u,T);const nx=T.z,nz=-T.x;
+   /* they run around the robot when it stands on their track */
+   const rx=(me.x-me.z)*Math.SQRT1_2-P.x,rz=(me.x+me.z)*Math.SQRT1_2-P.z,along=Math.abs(rx*T.x+rz*T.z),side=rx*nx+rz*nz;let off=lane;if(along<2.6&&Math.abs(side)<1.25){const w=1-along/2.6;off+=((side>=0?side-1.25:side+1.25)-lane)*w*w*(3-2*w);}
+   q.g.position.set(P.x+nx*off,0,P.z+nz*off);q.g.rotation.y=Math.atan2(T.x,T.z);const f=s*(q.dog?3:3.7)+k;q.b.position.y=.46+Math.abs(Math.sin(f))*.12;q.b.rotation.x=Math.cos(f)*.12;q.h.rotation.x=-Math.cos(f)*.1;q.legs.forEach((l,i)=>{l.rotation.x=Math.sin(f+(i<2?0:2.4)+(i%2?.5:0))*.85;});q.tail.rotation.set(q.dog?0:Math.sin(f)*.12,0,Math.sin(t*(q.dog?13:4)+k)*(q.dog?.6:.22));};
+  lawnTicks.push(t=>{const s=20+t*2.5+Math.sin(t*.55)*1.3;run(cat,s,t,0,.12);run(dog,s-2.6-Math.sin(t*.7)*.5,t,1,-.1);run(cat2,s-5.1-Math.sin(t*.43+1)*.7,t,2,.15);});}
  /* a picnic blanket on the right */
- {const g=group(7,0,5.4,W);g.rotation.y=-.25;const o=add(new THREE.BoxGeometry(2.9,.03,2.1),std('#ffffff',{map:tex(canvas(256,192,(q,w,h)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.fillStyle='#e4572e';for(let i=0;i<8;i+=2)q.fillRect(i*32,0,32,h);for(let i=0;i<6;i+=2)q.fillRect(0,i*32,w,32);}))}),0,.0,0,g);
+ {const g=group(7.8,0,4.2,garden);g.rotation.y=-.12;const o=add(new THREE.BoxGeometry(2.9,.03,2.1),std('#ffffff',{map:tex(canvas(256,192,(q,w,h)=>{q.fillStyle='#fff6e2';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.fillStyle='#e4572e';for(let i=0;i<8;i+=2)q.fillRect(i*32,0,32,h);for(let i=0;i<6;i+=2)q.fillRect(0,i*32,w,32);}))}),0,.0,0,g);
   box(.7,.36,.46,std('#b98350'),-.75,.02,-.45,g);box(.74,.06,.5,std('#97613a'),-.75,.38,-.45,g);add(new THREE.TorusGeometry(.28,.03,8,18,Math.PI),wood,-.75,.42,-.45,g);
-  add(new THREE.CylinderGeometry(.3,.24,.08,20),cream,.4,.06,.15,g);[[.32,.1,'#e4572e'],[.5,.16,'#f2c14e'],[.42,.26,'#5da862']].forEach(([x,z,k])=>add(new THREE.SphereGeometry(.1,12,10),std(k),x,.17,z,g));shady(g);}
- [[-9.6,4.5,.7,'#f2c14e'],[-2.6,4.7,.5,'#fbf7ef'],[10.2,4.5,.6,'#e4572e']].forEach(([x,z,k,h])=>bush(x,z,k,h));
+  add(new THREE.CylinderGeometry(.3,.24,.08,20),cream,.4,.06,.15,g);[[.32,.1,'#e4572e'],[.5,.16,'#f2c14e'],[.42,.26,'#5da862']].forEach(([x,z,k])=>add(new THREE.SphereGeometry(.1,12,10),std(k),x,.17,z,g));shady(g);friends(g);}
  /* the name stands on the grass at the front */
  {const k=canvas(1024,150,()=>{}),nt=tex(k),write=()=>{const q=k.getContext('2d');q.clearRect(0,0,1024,150);q.font='700 124px Gabarito,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=20;q.strokeStyle='#ffffff';q.strokeText('Chon Feng Qi',512,78);q.fillStyle='#e4572e';q.fillText('Chon Feng Qi',512,78);nt.needsUpdate=true;};
   write();if(document.fonts)document.fonts.load('700 124px Gabarito').then(write,()=>{});
   const g=group(-4.8,0,6.3,W),o=add(new THREE.PlaneGeometry(6,.88),basic('#ffffff',{map:nt,transparent:true,fog:false}),0,.7,0,g);o.rotation.x=-.3;[-2,2].forEach(x=>box(.09,.75,.09,dm('#fffaf0'),x,-.1,-.12,g));live(g,true);}
- /* the beach at the front: sand that slopes down to the water, with things to do on it */
- const bay=(par,r,sx,sz,dz,out,y1)=>{const P=[],I=[],n=90;for(let i=0;i<=n;i++){const a=.2+(Math.PI-.4)*i/n,w=wob(a),x=Math.cos(a)*w*r*sx,z=Math.sin(a)*w*r*sz+dz,k=out/r;P.push(x,.003,Math.min(z,sandFrom(x)),x,.003,z,x*k,y1,(z-dz)*k+dz);if(i<n){const q=i*3;[0,1].forEach(j=>I.push(q+j,q+j+3,q+j+1,q+j+1,q+j+3,q+j+4));}}
-  const o=add(geoOf(P,I),dm('#e9c793',{side:THREE.DoubleSide}),0,0,0,par);o.receiveShadow=true;};
- const white=std('#fffaf0'),coral=std('#e4572e'),sun2=std('#f2c14e'),sea=std('#4fa9a2'),wet=std('#dcb277'),lumber=std('#c79a63');
- /* two sun loungers under a striped umbrella, with a coconut to drink */
- const loungers=(x,z,par)=>{const g=group(x,0,z,par);g.rotation.y=.22;[-1.15,1.15].forEach((d,i)=>{const c=group(d,0,0,g);c.rotation.y=-d*.08;[[-.36,-.8],[.36,-.8],[-.36,.95],[.36,.95]].forEach(([a,b])=>box(.09,.3,.09,lumber,a,0,b,c));box(.95,.08,1.7,lumber,0,.3,.25,c);box(.82,.09,1.62,i?coral:sea,0,.38,.25,c);
-   const b=group(0,.4,-.58,c);b.rotation.x=.75;box(.95,.08,1.05,lumber,0,-.04,-.5,b);box(.82,.09,1,i?coral:sea,0,.04,-.5,b);box(.6,.13,.26,white,0,.12,-.84,b);box(.83,.012,.3,white,0,.47,.7,c);});
-  add(new THREE.CylinderGeometry(.055,.055,2.9,10),white,0,1.45,-.7,g);const u=group(0,2.85,-.7,g);u.rotation.x=-.1;for(let i=0;i<12;i++)add(new THREE.ConeGeometry(1.75,.66,2,1,true,i*Math.PI/6,Math.PI/6),dm(i%2?'#fffdf7':'#e4572e',{side:THREE.DoubleSide}),0,0,0,u);add(new THREE.SphereGeometry(.09,10,8),white,0,.36,0,u);
-  add(new THREE.CylinderGeometry(.3,.3,.06,20),lumber,0,.42,.15,g);add(new THREE.CylinderGeometry(.05,.05,.42,8),lumber,0,.21,.15,g);add(new THREE.SphereGeometry(.15,14,10),std('#7bb35c'),0,.58,.15,g);const w=add(new THREE.CylinderGeometry(.014,.014,.3,6),coral,.05,.8,.15,g);w.rotation.z=-.3;shady(g);};
- /* a sandcastle with a bucket and a spade */
- const castle=(x,z,k,par)=>{const g=group(x,0,z,par);g.scale.setScalar(k);g.rotation.y=.3;add(new THREE.CylinderGeometry(1.05,1.25,.16,28),wet,0,.08,0,g);box(1.1,.5,1.1,wet,0,.14,0,g);box(.6,.45,.6,wet,0,.62,0,g);
-  const tower=(a,b,h,r)=>{add(new THREE.CylinderGeometry(r*.86,r,h,18),wet,a,.14+h/2,b,g);for(let i=0;i<6;i++){const q=i*Math.PI/3;box(.09,.1,.09,wet,a+Math.cos(q)*r*.68,.13+h,b+Math.sin(q)*r*.68,g);}};[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([a,b])=>tower(a,b,.75,.25));tower(0,0,1.3,.24);
-  box(.26,.34,.04,std('#8c5a3c'),0,.14,.55,g);box(.025,.5,.025,lumber,0,1.44,0,g);const f=add(geoOf([0,0,0,.36,-.1,0,0,-.22,0],[0,1,2]),dm('#e4572e',{side:THREE.DoubleSide}),.01,1.93,0,g);f.rotation.y=-.3;
-  const b=group(1.35,0,.75,g);b.rotation.z=-.12;add(new THREE.CylinderGeometry(.24,.17,.36,18),sea,0,.18,0,b);add(new THREE.CylinderGeometry(.2,.2,.02,18),wet,0,.36,0,b);add(new THREE.TorusGeometry(.22,.018,6,18,Math.PI),white,0,.36,0,b);
-  const p=group(-1.35,.03,.85,g);p.rotation.y=.8;box(.06,.05,.6,lumber,0,0,0,p);box(.22,.04,.28,sun2,0,0,.42,p);shady(g);};
- /* starfish and shells */
- const star=(x,z,k,m,par)=>{const f=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.12:.3;f[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}f.closePath();const o=add(new THREE.ExtrudeGeometry(f,{depth:.05,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2}),m,x,.04,z,par);o.rotation.set(-Math.PI/2,0,x);o.scale.setScalar(k);o.castShadow=true;};
- const conch=(x,z,k,m,par)=>{const g=group(x,.02,z,par);g.scale.setScalar(k);g.rotation.y=x*2;for(let i=-2;i<3;i++){const o=add(new THREE.SphereGeometry(.1,10,8),m,Math.sin(i*.42)*.13,.04,-Math.cos(i*.42)*.13,g);o.scale.set(.55,.6,1.5);o.rotation.y=-i*.42;}shady(g);};
- bay(W,12.5,WIDE,1,0,14.3,SAND+.02);loungers(-9.3,8.3,W);castle(-4.2,9.1,.95,W);
- [[-6.6,8.2,1,coral],[2.3,7.1,.85,sun2],[10.4,7.6,1,coral],[-1.4,10.2,.8,sun2]].forEach(a=>star(...a,W));[[-1.9,8.1,1.2,white],[3.2,10.2,1.3,std('#f0a77f')],[2.6,6.1,1,white],[-11.9,6.6,1.2,std('#f0a77f')],[9.9,9,1.2,white]].forEach(a=>conch(...a,W));
- /* a volleyball net */
- {const g=group(6.6,0,8.9,W);g.rotation.y=.16;[-2.4,2.4].forEach(x=>{add(new THREE.CylinderGeometry(.07,.08,2.1,10),lumber,x,1.05,0,g);add(new THREE.SphereGeometry(.1,10,8),coral,x,2.13,0,g);});box(4.8,.09,.04,white,0,1.93,0,g);box(4.8,.06,.03,white,0,1.02,0,g);shady(g);
-  const n=add(new THREE.PlaneGeometry(4.8,.9),basic('#ffffff',{map:tex(canvas(960,180,(q,w,h)=>{q.strokeStyle='#ffffff';q.lineWidth=5;for(let i=0;i<=32;i++){q.beginPath();q.moveTo(i*30,0);q.lineTo(i*30,h);q.stroke();}for(let i=0;i<=6;i++){q.beginPath();q.moveTo(0,i*30);q.lineTo(w,i*30);q.stroke();}})),transparent:true,side:THREE.DoubleSide,depthWrite:false}),0,1.5,0,g);n.userData.flat=true;
-  const b=group(1.1,.27,1.05,g);[sun2,white,sea].forEach((m,i)=>{const o=add(new THREE.SphereGeometry(.27,20,14,i*Math.PI*2/3,Math.PI*2/3),m,0,0,0,b);o.rotation.x=.5;});shady(b);}
- /* a small crab walks sideways along the sand */
- {const g=group(2.6,0,8.7,W),m=std('#d8402a'),b=add(new THREE.SphereGeometry(.2,16,12),m,0,.17,0,g);b.scale.set(1.25,.65,.9);[-1,1].forEach(d=>{for(let i=0;i<3;i++){const l=box(.24,.035,.04,m,d*.29,.09,-.12+i*.12,g);l.rotation.z=-d*.45;}const c=add(new THREE.SphereGeometry(.085,10,8),m,d*.27,.2,.22,g);c.scale.set(1,.7,1.3);add(new THREE.CylinderGeometry(.015,.015,.12,6),m,d*.08,.33,.1,g);add(new THREE.SphereGeometry(.04,8,6),std('#26303d'),d*.08,.4,.1,g);});shady(g);live(g);dayTicks.push(t=>{const s=t*.35;g.position.x=2.6+Math.sin(s)*.9;g.position.y=Math.abs(Math.sin(t*7))*.025*Math.abs(Math.cos(s));});}
  /* on the home page only this small island shows, on the plain blue */
- {const g=group(0,0,0,mini);g.rotation.y=Q;const a=land(10.2,10.4,LAWN,-.5,'#86ad66',g),b=land(10.7,11.2,-.45,-1.3,'#e9c793',g);[a,b].forEach(o=>{o.scale.set(1.24,1,.97);o.position.z=-1.2;});
-  bay(g,10.2,1.24,.97,-1.2,10.95,-.46);loungers(-6.2,6.4,g);castle(3.2,6.9,.85,g);star(-2.6,7.2,1,coral,g);conch(.4,7.4,1.2,white,g);star(6.7,6,.9,sun2,g);}
- dayTicks.forEach(f=>f(0));
- /* the home page island is joined by itself, so its things never show on the big one */
+ {const g=group(0,0,0,mini);g.rotation.y=Q;const a=land(10.2,10.4,LAWN,-.5,'#86ad66',g),b=land(10.7,11.2,-.45,-1.3,'#e9c793',g);[a,b].forEach(o=>{o.scale.set(1.24,1,1.03);o.position.z=-.9;});}
+ dayTicks.concat(lawnTicks).forEach(f=>f(0));
  cosy.remove(mini);join(mini);join(seaside);join(cosy);cosy.add(mini);
  /* cut edges stay crisp, everything else is smooth */
  seaside.traverse(o=>{if(o.isMesh&&crisp.has(o.material)){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute('normal');g.computeVertexNormals();o.geometry=g;}});
@@ -382,7 +384,7 @@ window.setLook=on=>{
 room.draw=(t,dt)=>{
  signs.forEach(s=>s.tick());
  if(dark){outside.visible=inRoom();ticks.forEach(f=>f(t,dt));nightDraw();}
- else{seaside.visible=inRoom();mini.visible=!seaside.visible;if(seaside.visible&&!calm)dayTicks.forEach(f=>f(t));const d=cam.position.length();haze.near=d+16;haze.far=d+78;R.render(scene,cam);}
+ else{seaside.visible=inRoom();mini.visible=!seaside.visible;if(!calm){if(seaside.visible)dayTicks.forEach(f=>f(t));lawnTicks.forEach(f=>f(t));}const d=cam.position.length();haze.near=d+16;haze.far=d+78;R.render(scene,cam);}
 };
 setLook(!document.documentElement.classList.contains('light'));
 [700,1800,4000].forEach(n=>setTimeout(drawSigns,n));
