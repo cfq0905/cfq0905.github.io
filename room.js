@@ -452,6 +452,6 @@ step();
 
 /* the 3D room only opens on my own website, on my computer, and in Google Translate */
 const MINE=/^((.+\.)?chonfengqi\.com|(.+\.)?chonfengqi\.pages\.dev|cfq0905\.github\.io|chonfengqi-com\.translate\.goog|localhost|127\.0\.0\.1|)$/.test(location.hostname);
-if(!MINE)document.querySelector('.end .copy').hidden=false;
+if(!MINE)document.querySelector('.end').insertAdjacentHTML('beforeend','<p class="copy">This is a copy. The real website is <a href="https://chonfengqi.com/">chonfengqi.com</a>.</p>');
 try{if(!MINE)throw new Error('This is a copy, the real website is https://chonfengqi.com');if(!window.THREE)throw new Error('no three');run(window.THREE);}catch(e){console.error(e);document.body.classList.add('no3d');if(inRoom())location.hash='top';}
 }
