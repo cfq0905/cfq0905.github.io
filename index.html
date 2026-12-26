@@ -227,6 +227,8 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 #panel.open{transform:none;visibility:visible}
 #panel h2{font-size:34px;margin:4px 48px 16px 0}
 #panel p{margin:0 0 14px}
+#panel h3{font-size:20px;margin:0 0 12px}
+#panel .next{display:flex;margin-top:14px}
 #panel .tag{color:var(--red);font-weight:600;font-size:16px;margin:0}
 #panel ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:14px}
 #panel li{display:flex;gap:12px}
@@ -245,7 +247,7 @@ h2{font-size:clamp(36px,4.4vw,60px)}
 </style>
 <div id="ui" hidden>
 <div id="labels"></div>
-<div id="hud"><a class="btn w" href="#top">Back to page</a><div id="count">Explored 0/7</div></div>
+<div id="hud"><a class="btn w" href="#top">Back to page</a><div id="count">Explored 0/6</div></div>
 <p id="help">WASD or arrow keys to walk, E to open, scroll to zoom, Esc to leave</p>
 <div id="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M11 4v14M4 11h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 11h14"/></svg></button></div>
 <button id="prompt" hidden></button>
