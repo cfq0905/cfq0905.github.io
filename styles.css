@@ -13,7 +13,7 @@
 .cy #panel h2{font-family:"Chakra Petch",system-ui,sans-serif;font-size:31px;line-height:1.1;letter-spacing:0}
 .cy #panel .tag{color:#00e5ff}
 .cy .dot{border-radius:0;width:11px;height:11px;margin-top:7px;transform:rotate(45deg)}
-.cy #panel .me{border-radius:0;border:1px solid #ff2a8a}
+.cy #panel .me{border-radius:0;background:radial-gradient(circle at 50% 45%,#2378a6,#102c54 75%);border:1px solid #ff2a8a}
 .cy #close,.cy .pills a{border-radius:0}
 .cy .pills a{border-left:3px solid #ff2a8a}
 .cy .pills a:hover{background:#252d5c}

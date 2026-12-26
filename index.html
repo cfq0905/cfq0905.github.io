@@ -69,8 +69,8 @@ section h2{width:fit-content;align-self:start;color:#fff;border:2px solid var(--
 .rv.show{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s ease-out}
 @media print{.rv{opacity:1;transform:none}}
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.about .pic{background:linear-gradient(#0d1a38,#0e5a78);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
-.about .pic img{display:block;width:min(100%,560px);height:auto}
+.about .pic{background:radial-gradient(closest-side at 50% 52%,#2378a6,#17507c 38%,#102c54 68%,transparent);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
+.about .pic img{display:block;width:min(100%,560px);height:auto;--side:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);--foot:linear-gradient(#000 74%,transparent 99%);-webkit-mask:var(--side),var(--foot);-webkit-mask-composite:source-in;mask:var(--side),var(--foot);mask-composite:intersect}
 .about .tx{padding:clamp(48px,7vw,104px) var(--pad) clamp(48px,6vw,88px) clamp(28px,5vw,84px);align-self:center}
 h2{font-size:clamp(29px,3.7vw,50px)}
 .about h2{margin-bottom:26px}
@@ -155,15 +155,17 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 </section>
 
 <style>
-.te{padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
-.te article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:clamp(20px,2.2vw,30px)}
+.te{padding:clamp(56px,7vw,104px) var(--pad)}
+.te h2{margin-bottom:clamp(28px,3.4vw,46px)}
+/* what and when on the left, the story on the right */
+.te article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;gap:6px clamp(24px,4vw,64px);padding:clamp(20px,2.2vw,30px)}
 .te article+article{margin-top:16px}
 .te h3{font-size:clamp(23px,2.3vw,32px)}
 .te time{font-weight:600;color:var(--mute);white-space:nowrap}
-.te p{grid-column:1/-1;max-width:42em}
-.te .o{font-weight:600;color:var(--neon);margin-bottom:6px}
-@media(max-width:860px){.te{grid-template-columns:1fr;gap:26px}}
-@media(max-width:520px){.te article{grid-template-columns:1fr}}
+.te h3,.te .o,.te time{grid-column:1}.te .o{grid-row:2}.te time{grid-row:3}
+.te p:last-child{grid-column:2;grid-row:1/-1;align-self:center;max-width:42em}
+.te .o{font-weight:600;color:var(--neon)}
+@media(max-width:760px){.te article{grid-template-columns:1fr;grid-template-rows:none}.te p:last-child{grid-column:1;grid-row:4;margin-top:8px}}
 </style>
 <section class="te" id="experience"><h2>Experience</h2><div>
 <article class="card"><h3>Robotics and Programming Teacher and Coach</h3><time>Jan 2025 to present</time><p class="o">Assassins Robotics, part-time</p><p>I teach robotics, Python, Arduino and Microbit to primary and secondary students, and coach students competing in the FIRST LEGO League Challenge in Malaysia.</p></article>
