@@ -407,12 +407,13 @@ const step=()=>{
   p.el.style.transform=`translate(${p.x}px,${p.y0-p.el.up}px) translate(-50%,-100%)`;
  });
 
- R.render(scene,cam);
+ /* styles.js can take over the drawing */
+ if(window.room3D.draw)window.room3D.draw(t,dt);else R.render(scene,cam);
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
+window.room3D={THREE,build:[parking,zephrus],scene,R,cam,bod,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
-window.room3D={THREE,build:[parking,zephrus]};
 };
 
 try{if(!window.THREE)throw new Error('no three');run(window.THREE);}catch(e){console.error(e);document.body.classList.add('no3d');}

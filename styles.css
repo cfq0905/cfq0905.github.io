@@ -1,0 +1,65 @@
+/* Looks for styles.js. Nothing here applies unless a style is chosen. */
+#styles{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:4px;background:#fff;padding:4px;border-radius:12px;box-shadow:0 6px 20px rgba(20,27,45,.18)}
+#styles a{padding:7px 14px;border-radius:9px;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+#styles a[aria-current]{background:var(--ink);color:#fff}
+@media(max-width:760px){#styles{top:72px}#toast{top:130px}}
+
+/* pixel */
+.px #ui{--ink:#4a230c;--red:#a3331a;--mute:#6b4322;--tint:#f0c878;color:var(--ink);font:21px/1.25 VT323,monospace}
+.px #hud a,.px #count,.px .lbl,.px #prompt,.px #help,.px #zoom button,.px #toast,.px #panel,.px #styles{border-radius:0;color:var(--ink);background:#fbe3ae;border:4px solid #b9682c;box-shadow:0 -4px 0 #5b2b10,0 4px 0 #5b2b10,-4px 0 0 #5b2b10,4px 0 0 #5b2b10}
+.px #hud a,.px #count,.px .lbl,.px #prompt,.px #toast,.px #styles a,.px h2,.px #panel strong,.px #panel .btn{font-family:"Pixelify Sans",VT323,monospace;letter-spacing:0}
+.px #hud{padding:18px 20px}
+.px .lbl{font-size:16px;font-weight:600;padding:1px 8px;border-width:3px;box-shadow:0 -3px 0 #5b2b10,0 3px 0 #5b2b10,-3px 0 0 #5b2b10,3px 0 0 #5b2b10}
+.px .tiny .lbl{font-size:12px;padding:0 4px;border-width:2px;box-shadow:0 0 0 1px #5b2b10}
+.px .lbl.done{background:#b9d977}
+.px #prompt{background:#f6c04d;font-size:20px;padding:8px 20px}
+.px #prompt i{background:#b9682c;color:#fff;border-radius:0}
+.px #help{left:20px;bottom:20px;font-size:19px;font-weight:400;padding:4px 12px}
+.px #zoom{right:20px;bottom:20px;gap:14px}
+.px #zoom button svg{shape-rendering:crispEdges;stroke-linecap:butt;stroke-width:4}
+.px #zoom button:hover,.px #hud a:hover,.px #prompt:hover{background:#ffd97a}
+.px #zoom button:disabled{color:#c59a63}
+.px #styles{top:18px;gap:2px;padding:2px}
+.px #styles a{border-radius:0;font-size:16px;padding:5px 12px}
+.px #styles a[aria-current]{background:#b9682c}
+.px #panel{top:88px;right:20px;bottom:20px;padding:26px;border-width:6px;transition-timing-function:steps(7)}
+.px #panel h2{font-size:33px;font-weight:600;line-height:1.05}
+.px #panel .tag{font-size:21px;font-weight:400}
+.px #panel strong{font-size:18px;font-weight:600;line-height:1.2;display:inline-block}
+.px #panel small{font-size:19px;line-height:1.15}
+.px .dot{border-radius:0;box-shadow:0 0 0 3px #5b2b10;width:12px;height:12px}
+.px #panel .me,.px .pills a,.px #close,.px .keys button,.px #panel .btn{border-radius:0}
+.px #panel .me{border:4px solid #b9682c}
+.px #close,.px #panel .btn{border:3px solid #5b2b10}
+.px #close{background:#d9502f;color:#fff;font-size:28px}
+.px .keys button{border:2px solid #5b2b10;font-size:20px;background:#fffaf0}
+.px .keys button.on{background:#f6c04d}
+.px .pills a:hover{background:#f6c04d}
+@media(max-width:640px){.px #panel{top:auto;right:16px;left:16px;bottom:16px;padding:20px 18px}.px #styles{top:86px}.px #prompt{bottom:26px}}
+
+/* cyberpunk */
+.cy #ui{--ink:#e8f0ff;--red:#fcee0a;--mute:#a9b6dc;--tint:#1a2044;--sky:#00e5ff;color:var(--ink);font:16.5px/1.5 "Chakra Petch",system-ui,sans-serif}
+.cy #hud a,.cy #count,.cy .lbl,.cy #prompt,.cy #help,.cy #zoom button,.cy #toast,.cy #styles{border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(8,10,26,.92);color:var(--ink);border:1px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.35)}
+.cy #hud a,.cy #prompt,.cy #panel .btn{background:#fcee0a;color:#0a0c1e;border:0;border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
+.cy #hud a:hover,.cy #prompt:hover,.cy #panel .btn:hover{background:#fff}
+.cy #prompt i{background:#0a0c1e;color:#fcee0a;border-radius:0}
+.cy .lbl{font-weight:600;border-color:#ff2a8a;box-shadow:0 0 12px rgba(255,42,138,.45)}
+.cy .lbl.done{background:#00e5ff;color:#0a0c1e;border-color:#00e5ff}
+.cy #zoom button:hover{background:#1a2044}
+.cy #zoom button:disabled{color:#56618c;border-color:#36406a;box-shadow:none}
+.cy #styles a{border-radius:0;color:var(--ink)}
+.cy #styles a[aria-current]{background:#00e5ff;color:#0a0c1e}
+.cy #panel{border-radius:0;background:rgba(9,11,28,.96);border:1px solid #00e5ff;border-left:5px solid #fcee0a;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.cy #panel h2{font-family:"Chakra Petch",system-ui,sans-serif;font-size:31px;line-height:1.1;letter-spacing:0}
+.cy #panel .tag{color:#00e5ff}
+.cy .dot{border-radius:0;width:11px;height:11px;margin-top:7px;transform:rotate(45deg)}
+.cy #panel .me{border-radius:0;border:1px solid #ff2a8a}
+.cy #close,.cy .pills a{border-radius:0}
+.cy .pills a{border-left:3px solid #ff2a8a}
+.cy .pills a:hover{background:#252d5c}
+.cy .keys button{border-radius:0;color:#36406a;background:#e8f0ff;border-color:#0a0c1e}
+.cy .keys button.on{background:#00e5ff}
+.cy #ui :focus-visible{outline-color:#fcee0a}
+.cy .hero{color:#fff}
+@media(min-width:761px){#styles,.px #styles{top:auto;bottom:66px;left:16px;transform:none}.px #styles{bottom:76px;left:20px}}
+@media(max-width:640px){.px #hud{padding:14px 16px}.px #hud a{padding:4px 12px;font-size:17px;white-space:nowrap}.px #count{padding:8px 10px}.px #styles{top:84px}}
