@@ -239,12 +239,12 @@ window.onNote=i=>{if(i<14)wkT[i]=.2;};
 const tune=()=>window.playTune(note);
 
 /* UI state */
-let open=null,near=null,introOn=!inRoom(),target=null,pending=null,path=[],spin=0,stuck=0;
+let open=null,near=null,extra=null,introOn=!inRoom(),target=null,pending=null,path=[],spin=0,stuck=0;
 const visited=new Set();
 const panel=$('#panel'),pbody=$('#pbody'),prompt=$('#prompt'),toastEl=$('#toast');
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),3800);};
 const updPrompt=()=>{
- if(near!==null&&open===null&&!introOn){prompt.hidden=false;prompt.innerHTML=`Open <b>${S[near].name}</b><i>E</i>`;}
+ if((extra||near!==null)&&open===null&&!introOn){prompt.hidden=false;prompt.innerHTML=extra?`${extra.label}<i>E</i>`:`Open <b>${S[near].name}</b><i>E</i>`;}
  else prompt.hidden=true;
 };
 const openP=i=>{
@@ -263,7 +263,9 @@ const openP=i=>{
 };
 const closeP=()=>{window.stopTune();panel.classList.remove('open');open=null;updPrompt();};
 $('#close').addEventListener('click',closeP);
-prompt.addEventListener('click',()=>{if(near!==null)openP(near);});
+/* the button does the closest thing: something from styles.js, like the swing, or a section */
+const act=()=>{if(extra)extra.run();else if(near!==null)openP(near);};
+prompt.addEventListener('click',act);
 /* page view or room: the page script calls this on every switch */
 let greeted=false;
 window.setRoom=on=>{
@@ -285,18 +287,18 @@ addEventListener('keydown',e=>{
   return;
  }
  if(map[k]){K[map[k]]=true;e.preventDefault();}
- if((k==='e'||((k==='enter'||k===' ')&&!onBtn))){e.preventDefault();if(near!==null)openP(near);}
+ if((k==='e'||((k==='enter'||k===' ')&&!onBtn))){e.preventDefault();if(!e.repeat)act();}
  if(k==='+'||k==='=')setZoom(userZoom/1.2);
  if(k==='-'||k==='_')setZoom(userZoom*1.2);
  if(k==='0')setZoom(1);
- if(k==='escape')location.hash='top';
+ if(k==='escape'){if(window.room3D.ride)window.room3D.ride.off();else location.hash='top';}
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(map[k])K[map[k]]=false;});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;});
 
 /* click / tap to walk */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-const go=(x,z,i)=>{path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();pending=i;stuck=0;mk.position.set(x,.09,z);mk.scale.set(1,1,1);mk.material.opacity=.9;};
+const go=(x,z,i)=>{if(window.room3D.ride)window.room3D.ride.off();path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();pending=i;stuck=0;mk.position.set(x,.09,z);mk.scale.set(1,1,1);mk.material.opacity=.9;};
 /* zoom: buttons, mouse wheel or trackpad, and two fingers */
 $('#zin').addEventListener('click',()=>setZoom(userZoom/1.3));
 $('#zout').addEventListener('click',()=>setZoom(userZoom*1.3));
@@ -354,7 +356,9 @@ const step=()=>{
  if(introOn&&!calm&&!target){wait-=dt;if(wait<0){wait=1.5+Math.random()*3;const x=-5+Math.random()*10,z=-4+Math.random()*9;if(free(x,z)){path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();}}}
  let ix=0,iz=0;
  if(open===null&&!introOn){ix=(K.r?1:0)-(K.l?1:0);iz=(K.u?1:0)-(K.d?1:0);}
- if(ix||iz){target=null;pending=null;mv.copy(F).multiplyScalar(iz).addScaledVector(RT,ix).normalize();}
+ const W3=window.room3D;if(W3.ride&&(ix||iz||introOn))W3.ride.off();
+ if(W3.ride){target=null;pending=null;yaw=P.rotation.y;mv.set(0,0,0);}
+ else if(ix||iz){target=null;pending=null;mv.copy(F).multiplyScalar(iz).addScaledVector(RT,ix).normalize();}
  else if(target){
   const dx=target.x-P.position.x,dz=target.z-P.position.z,d=Math.hypot(dx,dz);
   if(d<.1&&path.length)target=path.shift();
@@ -371,12 +375,15 @@ const step=()=>{
   else stuck=0;
   let da=Math.atan2(mv.x,mv.z)-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));yaw+=da*Math.min(1,dt*12);P.rotation.y=yaw;
  }
+ if(moving)W3.face=null;
+ else if(W3.face!=null&&!W3.ride){const da=Math.atan2(Math.sin(W3.face-yaw),Math.cos(W3.face-yaw));yaw+=da*Math.min(1,dt*8);P.rotation.y=yaw;}
  bod.position.y=moving?Math.abs(Math.sin(t*11))*.09:bod.position.y*.8;
  bod.rotation.z=moving?Math.sin(t*11)*.06:0;
 
  let ni=null,nd=1.5;
  S.forEach((s,i)=>{const d=Math.hypot(s.spot[0]-P.position.x,s.spot[1]-P.position.z);if(d<nd){nd=d;ni=i;}});
- if(ni!==near){near=ni;updPrompt();}
+ const ex=W3.act&&!introOn&&open===null?W3.act(ni===null?9:nd):null;
+ if(ni!==near||(ex&&ex.id)!==(extra&&extra.id)){near=ni;extra=ex;updPrompt();}
  rings.forEach((r,i)=>{const k=1+Math.sin(t*3+i)*.08+(i===near?.18:0);r.scale.set(k,k,k);});
  if(mk.material.opacity>0){mk.material.opacity=Math.max(0,mk.material.opacity-dt*1.5);mk.scale.multiplyScalar(1+dt*.8);}
 
@@ -390,7 +397,7 @@ const step=()=>{
  wk.forEach((k,i)=>{if(wkT[i]>0){wkT[i]-=dt;k.position.y=.99;}else k.position.y=1.02;});
 
  /* zooming out moves the view from the robot towards the middle of the room */
- foc.copy(P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));
+ foc.copy(W3.ride?W3.ride.at:P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));
  want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  camR.lerp(want,1-Math.exp(-dt*4));
  look.lerp(pv.set(foc.x,.8+Math.max(0,Math.min(.9,userZoom-1))*2.4,foc.z),1-Math.exp(-dt*6));
