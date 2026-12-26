@@ -401,7 +401,7 @@ const step=()=>{
  wk.forEach((k,i)=>{if(wkT[i]>0){wkT[i]-=dt;k.position.y=.99;}else k.position.y=1.02;});
 
  /* zooming out moves the view from the robot towards the middle of the room */
- foc.copy(W3.ride?W3.ride.at:P.position).lerp(W3.home||ZERO,Math.min(1,Math.max(0,userZoom-1)/(ZMAX-1)));if(W3.pan)foc.add(W3.pan);
+ foc.copy(W3.ride?W3.ride.at:P.position).lerp(W3.near||W3.home||ZERO,Math.min(1,Math.max(0,userZoom-1)/(ZMAX-1)));if(W3.pan)foc.add(W3.pan);
  want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  const cut=W3.cut;W3.cut=false;
  camR.lerp(want,cut?1:1-Math.exp(-dt*4));
