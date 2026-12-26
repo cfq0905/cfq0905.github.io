@@ -219,7 +219,7 @@ const OB=[[-7,-6.2,2.5,5.7],[-7,-6.3,-4.1,.5],[-5.3,-1.9,-7,-5.7],[-.55,2.55,-7,
 const atTable=(x,z)=>{const a=x-.3,b=z-.3;return Math.abs(a-b)<3.6&&Math.abs(a+b)<1.95;};
 /* styles.js can swap the walking area, half is its size from the middle */
 let area=null,half=6.5;
-const free=(x,z)=>area?area(x,z):x>-6.4&&x<6.6&&z>-6.4&&z<6.6&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
+const free=(x,z)=>area?area(x,z):x>-6.4&&x<half+.1&&z>-6.4&&z<half+.1&&!atTable(x,z)&&!OB.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.15);for(let i=1;i<=n;i++)if(!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
 /* shortest walk on a grid of half steps, then straightened */
 const plan=(from,to)=>{
@@ -299,7 +299,7 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;});
 
 /* click / tap to walk */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-const go=(x,z,i)=>{if(window.room3D.ride)window.room3D.ride.off();path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();pending=i;stuck=0;mk.position.set(x,.09,z);mk.scale.set(1,1,1);mk.material.opacity=.9;};
+const go=(x,z,i)=>{const r=window.room3D.ride;if(r&&r.keep)return;if(r)r.off();path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();pending=i;stuck=0;mk.position.set(x,.09,z);mk.scale.set(1,1,1);mk.material.opacity=.9;};
 /* zoom: buttons, mouse wheel or trackpad, and two fingers */
 $('#zin').addEventListener('click',()=>setZoom(userZoom/1.3));
 $('#zout').addEventListener('click',()=>setZoom(userZoom*1.3));
@@ -334,7 +334,7 @@ R.domElement.addEventListener('pointerdown',e=>{
  if(h){const i=S.findIndex(s=>s.id===h.object.userData.st);go(S[i].spot[0],S[i].spot[1],i);return;}
  if(ray.ray.intersectPlane(plane,hit)){
   if(area){const d=Math.hypot(hit.x,hit.z),k=d>half?half/d:1;go(hit.x*k,hit.z*k,null);}
-  else go(Math.max(-6.3,Math.min(6.5,hit.x)),Math.max(-6.3,Math.min(6.5,hit.z)),null);}
+  else go(Math.max(-6.3,Math.min(half,hit.x)),Math.max(-6.3,Math.min(half,hit.z)),null);}
 });
 
 /* measure the labels again once the fonts have loaded */
@@ -343,6 +343,8 @@ if(document.fonts)document.fonts.ready.then(()=>{lbls[0].w=0;});
 /* loop */
 const F=new THREE.Vector3(-1,0,-1).normalize(),RT=new THREE.Vector3(1,0,-1).normalize();
 const mv=new THREE.Vector3(),want=new THREE.Vector3(),pv=new THREE.Vector3(),look=new THREE.Vector3(1,.8,1);
+/* the middle of the place we are in, styles.js can move it */
+const ZERO=new THREE.Vector3();
 const camR=new THREE.Vector3().copy(P.position).addScaledVector(OFF,zoom),camP=new THREE.Vector3(),foc=new THREE.Vector3(),mid=new THREE.Vector3(0,.4,0),lk=new THREE.Vector3();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let m=introOn?0:1,wait=1;
@@ -358,7 +360,7 @@ const step=()=>{
  if(introOn&&!calm&&!target){wait-=dt;if(wait<0){wait=1.5+Math.random()*3;const x=-5+Math.random()*10,z=-4+Math.random()*9;if(free(x,z)){path=plan({x:P.position.x,z:P.position.z},{x,z});target=path.shift();}}}
  let ix=0,iz=0;
  if(open===null&&!introOn){ix=(K.r?1:0)-(K.l?1:0);iz=(K.u?1:0)-(K.d?1:0);}
- const W3=window.room3D;if(W3.ride&&(ix||iz||introOn))W3.ride.off();
+ const W3=window.room3D;if(W3.ride&&W3.ride.steer)W3.ride.steer=[ix,iz];if(W3.ride&&(introOn||((ix||iz)&&!W3.ride.keep)))W3.ride.off();
  if(W3.ride){target=null;pending=null;yaw=P.rotation.y;mv.set(0,0,0);}
  else if(ix||iz){target=null;pending=null;mv.copy(F).multiplyScalar(iz).addScaledVector(RT,ix).normalize();}
  else if(target){
@@ -369,7 +371,7 @@ const step=()=>{
  } else mv.set(0,0,0);
  const moving=mv.x!==0||mv.z!==0;
  if(moving){
-  const sp=(introOn?2:4.2)*dt,ox=P.position.x,oz=P.position.z;
+  const sp=(introOn?2:W3.speed||4.2)*dt,ox=P.position.x,oz=P.position.z;
   const nx=ox+mv.x*sp;if(free(nx,oz))P.position.x=nx;
   const nz=oz+mv.z*sp;if(free(P.position.x,nz))P.position.z=nz;
   const moved=Math.hypot(P.position.x-ox,P.position.z-oz);
@@ -399,14 +401,14 @@ const step=()=>{
  wk.forEach((k,i)=>{if(wkT[i]>0){wkT[i]-=dt;k.position.y=.99;}else k.position.y=1.02;});
 
  /* zooming out moves the view from the robot towards the middle of the room */
- foc.copy(W3.ride?W3.ride.at:P.position).multiplyScalar(1-Math.max(0,userZoom-1)/(ZMAX-1));if(W3.pan)foc.add(W3.pan);
+ foc.copy(W3.ride?W3.ride.at:P.position).lerp(W3.home||ZERO,Math.min(1,Math.max(0,userZoom-1)/(ZMAX-1)));if(W3.pan)foc.add(W3.pan);
  want.copy(foc).addScaledVector(OFF,zoom*userZoom);
  const cut=W3.cut;W3.cut=false;
  camR.lerp(want,cut?1:1-Math.exp(-dt*4));
  look.lerp(pv.set(foc.x,.8+Math.max(0,Math.min(.9,userZoom-1))*2.4,foc.z),cut?1:1-Math.exp(-dt*6));
  {const w=innerWidth,h=innerHeight,A=w/h,wide=A>1,e=m*m*(3-2*m);
  const D=Math.max((window.room3D.wide||20)/((wide?.53:1.02)*.6887*A),wide?25:22),a=Math.PI/4+(calm?0:Math.sin(t*.16)*.12);
- camP.set(Math.cos(a)*.8,.6,Math.sin(a)*.8).multiplyScalar(D);
+ camP.set(Math.cos(a)*.8,.6,Math.sin(a)*.8).multiplyScalar(D);{const c=W3.home||ZERO;camP.x+=c.x;camP.z+=c.z;mid.set(c.x,.4,c.z);}
  cam.position.lerpVectors(camP,camR,e);cam.lookAt(lk.lerpVectors(mid,look,e));
  cam.setViewOffset(w,h,wide?-w*.205*(1-e):0,(wide?-.03:-.21)*h*(1-e),w,h);}
  LB.style.opacity=m;
@@ -438,7 +440,7 @@ const step=()=>{
  if(ld){$('#stage').classList.add('on');ld=null;}
 };
 const walkOn=(f,h,far)=>{area=f;half=h||6.5;zfar=far||1.9;size();target=null;pending=null;path=[];if(!free(P.position.x,P.position.z))P.position.set(2.7,0,3.2);};
-window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,toast,free,clear,zoomNow:()=>userZoom,busy:()=>!!target||open!==null,remeasure:()=>{lbls[0].w=0;}};
+window.room3D={THREE,walkOn,OB,atTable,build:[parking,zephrus],scene,R,cam,bod,S,picks,table:PT,rings,sun,lamp,glow,glowing:[scrM,eyeM,antM],calm,setZoom,toast,free,clear,plan,zoomNow:()=>userZoom,busy:()=>!!target||open!==null,remeasure:()=>{lbls[0].w=0;}};
 window.setRoom(!introOn);
 step();
 };

@@ -42,3 +42,13 @@
 @keyframes tube{0%{transform:scale(1,.012);filter:brightness(4)}45%{transform:scale(1,.012);filter:brightness(4)}100%{transform:none;filter:none}}
 @media(max-width:640px){#arcade ul{grid-template-columns:1fr;gap:10px}#arcade li{display:grid;grid-template-columns:104px 1fr;column-gap:14px;padding:8px}#arcade li canvas{grid-row:1/3}#arcade h3{margin:6px 0 0;align-self:end}#arcade p{margin:10px 0 18px}#arcade ul{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#arcade[open]{animation:none}}
+/* the DJ pads, the first four are loops that stay on, the others play once */
+#dj{position:fixed;z-index:6;left:50%;bottom:100px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,118px);gap:10px;padding:14px;background:rgba(8,10,26,.88);border:1px solid #ff2a8a;box-shadow:0 0 22px rgba(255,42,138,.35)}
+#dj[hidden]{display:none}
+#dj button{--c:#00e5ff;position:relative;min-height:56px;padding:8px 10px;border:2px solid var(--c);background:#11152f;color:#e8f0ff;font:600 16px/1.2 "Chakra Petch",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#dj button:nth-child(n+5){--c:#ff2a8a}
+#dj button i{display:block;font:600 12px/1 "Chakra Petch",system-ui,sans-serif;color:var(--c);margin-bottom:4px}
+#dj button.on{background:var(--c);color:#0a0c1e}#dj button.on i{color:#0a0c1e}
+#dj button:focus-visible{outline:3px solid #fcee0a;outline-offset:2px}
+@media(max-width:640px){#dj{bottom:190px;width:calc(100% - 28px);box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px}#dj button{font-size:14px;padding:6px 4px;min-height:52px}}
+@media(pointer:coarse){#dj button i{display:none}}
