@@ -1,14 +1,19 @@
-/* Light mode: the same design as dark mode, only the colours change. The design itself is in index.html and styles.css. */
-:root.light{color-scheme:light;--night:#9ccdec;--card:#fff;--sky:#9ccdec;--ink:#141b2d;--red:#cf4119;--tint:#eaf5fc;--mute:#4d5870;--neon:#1874a8;--sign:#fff}
+/* Light mode: the same layout as dark mode, in light colours. Where the night has glowing outlines, the day has soft shadows. */
+:root.light{color-scheme:light;--night:#9ccdec;--card:#fff;--sky:#9ccdec;--ink:#141b2d;--red:#cf4119;--tint:#eaf5fc;--mute:#4d5870;--neon:#1874a8;--sign:#fff;--tube:2px solid transparent;--soft:0 1px 2px rgba(20,27,45,.05),0 8px 26px rgba(20,27,45,.08);--lift:0 2px 4px rgba(20,27,45,.06),0 14px 36px rgba(20,27,45,.14)}
 .light :focus-visible{outline-color:var(--ink)}
 .light .btn{color:#fff}.light .btn:hover{background:#a93210}
 .light .btn.w{background:#fff;color:var(--ink)}.light .btn.w:hover{background:var(--tint)}
 .light .btn:focus-visible{outline-color:#fff}.light .btn.w:focus-visible{outline-color:var(--ink)}
-.light .bar{border-bottom-color:rgba(20,27,45,.3)}
+.light .bar{border-bottom-color:rgba(20,27,45,.1)}
 .light .bar a:not(.btn):hover{color:#a93210}
-.light section h2{background:var(--sign);color:var(--ink)}
+.light section h2{background:var(--sign);color:var(--ink);border-color:transparent;border-radius:10px;box-shadow:var(--soft)}
+.light .card{border-color:transparent;border-radius:12px;box-shadow:var(--soft)}
+@media(hover:hover){.light .card:hover{border-color:transparent;box-shadow:var(--lift)}}
+.light .pr .card{overflow:hidden}
+.light .aw .sets h3{border-bottom-color:rgba(20,27,45,.12)}
 /* background and line colour of each section */
-.light .about{--sec:#fff}
+.light .about{--sec:#fff;--sign:#eaf5fc;--tube:2px solid var(--sky)}
+.light .about h2{box-shadow:none}
 /* a dark suit fading into white looks foggy, so by day the photo stands on plain sky blue */
 .light .about .pic{background:var(--sky)}
 .light .about .pic img{-webkit-mask:none;mask:none}
@@ -16,10 +21,8 @@
 .light .pr{--sec:#f8e7b5;--neon:#a93210}
 .light .pr .im{background:linear-gradient(#eaf5fc,#cfe4f3)}
 .light .te{--sec:var(--red);--neon:#a93210}
-.light .te h2{border-color:var(--ink);box-shadow:0 0 22px rgba(20,27,45,.3)}
-.light .te .card{border-color:#fff}
-@media(hover:hover){.light .te .card:hover{border-color:var(--ink);box-shadow:0 0 24px rgba(20,27,45,.4)}}
-.light .mu{--sec:#0c0f18;--card:#171d2f;--sign:#0c0f18;--mute:#c3c9d8;--neon:#9ccdec;color:#fff}
+.light .te{--soft:0 6px 22px rgba(70,15,0,.1);--lift:0 12px 32px rgba(70,15,0,.22)}
+.light .mu{--sec:#0c0f18;--card:#171d2f;--sign:#171d2f;--mute:#c3c9d8;--neon:#9ccdec;color:#fff}
 .light .mu h2{color:#fff}
 .light .mu .tn #stop{background:#2b3247;color:#fff}.light .mu .tn #stop:hover{background:#3b4460}
 .light .pk{background:#0c0f18}
@@ -29,20 +32,19 @@
 
 /* the buttons and the panel in the room */
 .light #ui{font:16.5px/1.5 "Chakra Petch",system-ui,sans-serif}
-.light #count,.light #help,.light #zoom button,.light #toast{border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(255,255,255,.95);color:var(--ink);border:1px solid var(--neon);box-shadow:0 0 14px rgba(24,116,168,.3)}
+.light #count,.light #help,.light #zoom button,.light #toast{border-radius:10px;font-family:"Chakra Petch",system-ui,sans-serif;background:rgba(255,255,255,.95);color:var(--ink);border:0;box-shadow:var(--soft)}
 .light #hud a,.light #prompt,.light #panel .btn{background:var(--red);color:#fff;border:0;border-radius:0;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
 .light #hud a:hover,.light #prompt:hover,.light #panel .btn:hover{background:#a93210}
 .light #prompt i{border-radius:0}
 .light #zoom button:hover{background:var(--tint)}
-.light #zoom button:disabled{color:#a3adbd;border-color:#c5cfdd;box-shadow:none}
-.light #panel{border-radius:0;border:1px solid var(--neon);border-left:5px solid var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.light #zoom button:disabled{color:#a3adbd}
+.light #panel{border-radius:14px;box-shadow:0 14px 44px rgba(20,27,45,.18)}
 .light #panel h2{font-size:31px;line-height:1.1}
 .light #panel h3{font-size:18px;color:#a93210}
-.light #panel .next{background:none;color:var(--neon);border:1px solid var(--neon);clip-path:none}
+.light #panel .next{background:none;color:var(--neon);border:1px solid #b9d9ec;border-radius:10px;clip-path:none}
 .light #panel .next:hover{background:var(--tint)}
 .light #panel .btn:focus-visible,.light #hud a:focus-visible{outline-color:#fff}.light #panel .next:focus-visible{outline-color:var(--ink)}
 .light #panel .tag{color:var(--neon)}
 .light .dot{border-radius:0;width:11px;height:11px;margin-top:7px;transform:rotate(45deg)}
-.light #panel .me{border-radius:0;border:1px solid var(--red)}
-.light #close,.light .pills a,.light .keys button{border-radius:0}
-.light .pills a{border-left:3px solid var(--red)}
+.light #panel .me{border-radius:10px}
+.light #close,.light .pills a{border-radius:10px}
