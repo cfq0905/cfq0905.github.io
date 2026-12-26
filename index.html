@@ -22,48 +22,10 @@ Please don't copy or rebuild its design, code, 3D room or pictures without my pe
 <link rel="stylesheet" href="light.css">
 <script>/* dark unless the visitor chose light before */
 try{if(localStorage.getItem('look')==='light')document.documentElement.classList.add('light');}catch(e){}</script>
-<style>
-/* night and neon colours are the ones in the 3D room, each section uses the colour of its sign there */
-:root{color-scheme:dark;--night:#0a0c1e;--card:#11152f;--sky:#00e5ff;--ink:#e8f0ff;--red:#fcee0a;--tint:#1a2044;--mute:#a9b6dc;--neon:#00e5ff;--pad:clamp(20px,5vw,72px)}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-padding-top:68px;background:var(--night)}
-body{margin:0;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Chakra Petch",Figtree,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.btn:focus-visible{outline-color:var(--night);outline-offset:-6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--red);color:var(--night);font:700 17px/1.3 "Chakra Petch",Figtree,sans-serif;padding:10px 24px;min-height:50px;text-decoration:none;transition:background .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
-.btn:hover{background:#fff}
-.btn.w{background:var(--ink)}.btn.w:hover{background:var(--sky)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<style>
-#stage{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity .8s}
-#stage.on{opacity:1}
-#stage canvas{display:block}
-.in-room #stage canvas{touch-action:none}
-#page{position:relative;z-index:1;padding-top:68px;transition:opacity .45s}
-#page.away{opacity:0;pointer-events:none}
-.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);padding:0 var(--pad);height:68px;background:var(--night);border-bottom:1px solid rgba(0,229,255,.35)}
-.bar b{font:700 20px "Chakra Petch",sans-serif;margin-right:auto;white-space:nowrap}
-.bar a:not(.btn){text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
-.bar a:not(.btn):hover{color:var(--sky);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-/* light and dark button: shows the sun in dark mode and the moon in light mode */
-.look{display:grid;place-items:center;color:inherit}
-.bar .look{flex:none;width:44px;height:44px;border:0;background:none;padding:0}
-.bar .look:hover{color:var(--sky)}.light .bar .look:hover{color:var(--red)}
-.look .moon,.light .look .sun{display:none}.light .look .moon{display:block}
-.bar .btn{min-height:44px;padding:8px 18px;white-space:nowrap}
-.hero{min-height:calc(100svh - 68px);display:flex;align-items:center;padding:0 var(--pad) 7vh}
-.hero h1{font-size:clamp(54px,7.8vw,124px);line-height:.95;letter-spacing:-.02em}
-.hero p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:min(19em,34vw);margin:24px 0 28px}
-.hero .go{display:flex;flex-wrap:wrap;gap:12px}
-@media(max-width:860px){.bar a:not(.btn){display:none}}
-@media(max-aspect-ratio:1/1){.hero{align-items:flex-start;padding-top:5vh}.hero h1{font-size:clamp(50px,14.5vw,104px)}.hero p{margin:16px 0 20px;max-width:27em}.hero h1 br{display:none}}
-</style>
+<link rel="stylesheet" href="sections.css">
 <div id="stage" aria-hidden="true"></div>
 <div id="page">
 <header class="bar" id="top"><b>Chon Feng Qi</b><a href="#awards">Awards</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#music">Music</a><a href="#contact">Contact</a><button class="look" type="button"></button><a class="btn" href="#room">Enter 3D room</a></header>
@@ -73,30 +35,6 @@ p{margin:0}a{color:inherit}button{font:inherit;cursor:pointer}
 <div class="go"><a class="btn" href="#room">Enter my 3D room</a><a class="btn w" href="#contact">Contact me</a></div>
 </div></section>
 
-<style>
-/* each section starts with a neon tube, and its name is the same sign as in the room */
-#page section:not(.hero){background:var(--sec,var(--night));border-top:var(--tube,2px solid var(--neon))}
-section h2{width:fit-content;align-self:start;color:#fff;border:2px solid var(--neon);background:#0d1026;padding:.2em .5em .24em;box-shadow:0 0 22px color-mix(in srgb,var(--neon) 32%,transparent)}
-.aw{--neon:#fcee0a}.te{--neon:#4dff9d}.mu{--neon:#ff2a8a}.ct{--neon:#ff3b3b}
-.card{background:var(--card);border:1px solid color-mix(in srgb,var(--neon) 28%,transparent);transition:border-color .25s,box-shadow .25s}
-@media(hover:hover){.card:hover{border-color:var(--neon);box-shadow:0 0 24px color-mix(in srgb,var(--neon) 26%,transparent)}}
-/* sections fade in once as they scroll into view, the script adds these */
-.rv{opacity:0;transform:translateY(22px)}
-.rv.show{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s ease-out}
-@media print{.rv{opacity:1;transform:none}}
-.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.about .pic{background:radial-gradient(closest-side at 50% 52%,#2378a6,#17507c 38%,#102c54 68%,transparent);display:flex;align-items:flex-end;justify-content:center;padding-top:56px;overflow:hidden}
-.about .pic img{display:block;width:min(100%,560px);height:auto;--side:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);--foot:linear-gradient(#000 74%,transparent 99%);-webkit-mask:var(--side),var(--foot);-webkit-mask-composite:source-in;mask:var(--side),var(--foot);mask-composite:intersect}
-.about .tx{padding:clamp(48px,7vw,104px) var(--pad) clamp(48px,6vw,88px) clamp(28px,5vw,84px);align-self:center}
-h2{font-size:clamp(29px,3.7vw,50px)}
-.about h2{margin-bottom:26px}
-.about .in{font-size:clamp(19px,1.7vw,23px);line-height:1.5;max-width:30em;margin-bottom:34px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin:0}
-.facts dt{font:700 19px/1.25 "Chakra Petch",sans-serif;color:var(--neon)}
-.facts dd{margin:4px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
-@media(max-width:860px){.about{grid-template-columns:1fr}.about .pic{padding-top:34px}.about .pic img{width:min(78%,380px)}.about .tx{padding:44px var(--pad) 54px}}
-@media(max-width:520px){.facts{grid-template-columns:1fr;gap:20px}}
-</style>
 <section class="about" id="about"><div class="pic"><img src="me.webp" width="776" height="974" alt="Portrait of Chon Feng Qi in a dark suit, white shirt and tie"></div>
 <div class="tx"><h2>About me</h2>
 <p class="in">I'm from Bayan Lepas, Penang, and I'm applying to study computer science and engineering.</p>
@@ -109,21 +47,6 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 <div><dt>Languages</dt><dd>English, Chinese, Malay</dd></div>
 </dl></div></section>
 
-<style>
-.aw{padding:clamp(56px,7vw,104px) var(--pad)}
-.aw .top{margin:clamp(24px,3vw,40px) 0 clamp(40px,5vw,68px)}
-.aw .top h3{font-size:clamp(34px,5.4vw,76px);color:var(--neon)}
-.aw .top p{font-size:clamp(17px,1.6vw,21px);line-height:1.5;margin-top:12px;max-width:34em}
-.aw .sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
-.aw .card{padding:clamp(20px,2.4vw,34px)}
-.aw .sets h3{font-size:clamp(23px,2.2vw,30px);padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--neon) 45%,transparent)}
-.aw ul{list-style:none;margin:0;padding:0}
-.aw li{padding-top:18px}
-.aw h4{margin:0;font:600 17px/1.4 Figtree,sans-serif;color:var(--mute)}
-.aw li p{display:flex;justify-content:space-between;gap:20px;font-size:18px;line-height:1.45;font-weight:700}
-.aw li p span{flex:none;font-weight:400;color:var(--mute)}
-@media(max-width:760px){.aw .sets{grid-template-columns:1fr}}
-</style>
 <section class="aw" id="awards"><h2>Honors and awards</h2>
 <div class="top"><h3>Bronze Medal, IOAI 2026</h3><p>International Olympiad in Artificial Intelligence, representing Malaysia in Astana, Kazakhstan</p></div>
 <div class="sets">
@@ -150,87 +73,23 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 </div>
 </section>
 
-<style>
-.pr{padding:clamp(56px,7vw,104px) var(--pad)}
-.pr>h2{margin-bottom:clamp(28px,3.4vw,46px)}
-.pr article+article{margin-top:clamp(16px,2vw,28px)}
-.pr article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}
-.pr article:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.pr article:nth-of-type(even) .im{order:2}
-.pr .im{background:linear-gradient(#141a3c,#17315a);display:grid;place-items:center;padding:clamp(14px,2.4vw,36px)}
-.pr img{display:block;width:min(100%,720px);height:auto}
-.pr .tx{align-self:center;padding:40px clamp(22px,4vw,64px)}
-.pr h3{font-size:clamp(28px,3.3vw,46px)}
-.pr .sub{font-weight:600;color:var(--neon);margin:10px 0 16px;font-size:18px}
-.pr .tx p:last-child{max-width:33em}
-@media(max-width:800px){.pr article,.pr article:nth-of-type(even){grid-template-columns:1fr}.pr article:nth-of-type(even) .im{order:0}.pr .tx{padding:24px 22px 30px}}
-</style>
 <section class="pr" id="projects"><h2>Projects</h2>
 <article class="card"><div class="im"><img src="p2.webp" width="1200" height="860" loading="lazy" alt="3D model of a car park where two drivers send each other messages"></div><div class="tx"><h3>Enhanced Penang Smart Parking</h3><p class="sub">Smart parking concept</p><p>A concept that tackles parking shortages and illegal parking in Penang. Drivers can message each other, share availability and arrange parking spot handovers in real time, to reduce circling and congestion.</p></div></article>
 <article class="card"><div class="im"><img src="zephrus.webp" width="1600" height="1147" loading="lazy" alt="3D model of Zephrus, three turbines on arms above a hexagonal frame with six turbines underneath"></div><div class="tx"><h3>Zephrus</h3><p class="sub">Floating Offshore Hybrid Turbine</p><p>A floating design with vertical-axis turbines on a hexagonal platform, generating electricity from both wind and ocean currents. It stores power in an onboard battery and uses a GPS-controlled sail to travel to sites and back to shore, avoiding subsea cables.</p></div></article>
 </section>
 
-<style>
-.te{padding:clamp(56px,7vw,104px) var(--pad)}
-.te h2{margin-bottom:clamp(28px,3.4vw,46px)}
-/* what and when on the left, the story on the right */
-.te article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;gap:6px clamp(24px,4vw,64px);padding:clamp(20px,2.2vw,30px)}
-.te article+article{margin-top:16px}
-.te h3{font-size:clamp(23px,2.3vw,32px)}
-.te time{font-weight:600;color:var(--mute);white-space:nowrap}
-.te h3,.te .o,.te time{grid-column:1}.te .o{grid-row:2}.te time{grid-row:3}
-.te p:last-child{grid-column:2;grid-row:1/-1;align-self:center;max-width:42em}
-.te .o{font-weight:600;color:var(--neon)}
-@media(max-width:760px){.te article{grid-template-columns:1fr;grid-template-rows:none}.te p:last-child{grid-column:1;grid-row:4;margin-top:8px}}
-</style>
 <section class="te" id="experience"><h2>Experience</h2><div>
 <article class="card"><h3>Robotics and Programming Teacher and Coach</h3><time>Jan 2025 to present</time><p class="o">Assassins Robotics, part-time</p><p>I teach robotics, Python, Arduino and Microbit to primary and secondary students, and coach students competing in the FIRST LEGO League Challenge in Malaysia.</p></article>
 <article class="card"><h3>Contributor, Testing Team and Author</h3><time>Aug 2026 to present</time><p class="o"><a href="https://aicc-official.org/" target="_blank" rel="noopener">AI Community Contest (AICC)</a></p><p>I write and test problems, and suggest improvements before release for a monthly IOAI-style contest run by IOAI alumni.</p></article>
 <article class="card"><h3>Team Leader and Programmer</h3><time>2022 and 2023</time><p class="o">FIRST LEGO League team, Han Chiang High School</p><p>We won the Silver Champion’s Award at FLL Malaysia in 2022, then placed 2nd in Robot Design and 4th in Robot Performance at the Asia Pacific Open Championship in Australia in 2023. I was also President of the school Robotics Club in 2023.</p></article>
 </div></section>
 
-<style>
-.mu{padding-top:clamp(60px,8vw,120px)}
-.mu .hd{padding:0 var(--pad);display:flex;flex-wrap:wrap;gap:16px 30px;align-items:end;justify-content:space-between}
-.mu .tn{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.mu .tn p{color:var(--mute)}.mu .tn #play{min-width:176px}
-.mu .tn #stop{background:var(--tint);color:var(--ink)}.mu .tn #stop:hover{background:#2b3467}
-.mu ul{list-style:none;margin:clamp(28px,4vw,48px) 0 clamp(34px,5vw,64px);padding:0 var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
-.mu .card{padding:clamp(20px,2.2vw,30px)}
-.mu h3{font-size:clamp(23px,2.2vw,30px);margin-bottom:8px}
-.mu li p{color:var(--mute)}
-.pk{position:relative;display:flex;height:clamp(170px,23vw,300px);background:var(--night);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pk button{flex:1;border:0;border-radius:0 0 8px 8px;margin:0 1px;background:linear-gradient(#e9ecf2,#fff 14%);color:#56607a;font-weight:600;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;transform-origin:top;transition:transform .08s,background .08s}
-.pk button.on{background:var(--neon);color:#fff;transform:scaleY(.985)}
-.pk .k{position:absolute;top:0;height:60%;width:calc(100%/var(--n)*.58);margin:0;transform:translateX(-50%);background:linear-gradient(#0a0c1e,#2b3247 92%,#0a0c1e);z-index:1;padding:0;border-radius:0 0 6px 6px}
-.pk .k.on{background:var(--neon);transform:translateX(-50%)}
-@media(max-width:800px){.mu .tn{flex-basis:100%}.mu .tn #play{order:-2}.mu .tn #stop{order:-1}.mu .tn p:not(:empty){flex-basis:100%}.mu ul{grid-template-columns:1fr}}
-</style>
 <section class="mu" id="music"><div class="hd"><h2>Music</h2><div class="tn"><p id="now" role="status"></p><button class="btn" id="stop" hidden>Stop</button><button class="btn w" id="play">Play a little tune</button></div></div>
 <ul><li class="card"><h3>ARSM Piano Diploma</h3><p>ABRSM, with Grade 8 Piano and Grade 8 Music Theory, both with Merit</p></li>
 <li class="card"><h3>1st place and Silver Award</h3><p>1st place, Pianist Class, Grand International Music Festival, Malaysia. Represented Malaysia in China and won a Silver Award, August 2026</p></li>
 <li class="card"><h3>School graduation song</h3><p>Co-composer, 2024. <a href="https://www.youtube.com/watch?v=rFDsq0wwylY" target="_blank" rel="noopener">Watch it on YouTube</a></p></li></ul>
 <div class="pk" id="pk" role="group" aria-label="Piano you can play"></div></section>
 
-<style>
-.ct{padding:clamp(60px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(36px,6vw,96px);align-items:start}
-.ct h2{font-size:clamp(38px,5vw,74px)}
-.ct p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;margin:26px 0;max-width:22em}
-.ct ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.ct li a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;padding:20px 24px;text-decoration:none;font-size:clamp(18px,1.6vw,22px)}
-.ct li b{font:700 clamp(21px,1.9vw,27px)/1.25 "Chakra Petch",sans-serif}
-.ct li span{overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-.ct li a:hover span{text-decoration-thickness:3px}
-@media(max-width:800px){.ct{grid-template-columns:1fr}}
-@media(max-width:520px){.hero .btn{padding:8px 18px}.ct li a{padding:14px 18px}}
-.no3d a[href="#room"]{display:none}
-.end{padding:26px var(--pad) 34px;border-top:1px solid color-mix(in srgb,var(--mute) 30%,transparent);background:var(--night);color:var(--ink);font-size:16px;line-height:1.5}
-.end p{margin:0}
-.end .copy{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px var(--pad);background:var(--red);color:#fff;font-weight:600;text-align:center}
-.end .copy[hidden]{display:none}
-:root:not(.light) .end .copy{background:#c2183f}
-.end a{color:inherit}
-</style>
 <section class="ct" id="contact"><div><h2>Say hello</h2><p>Want to talk about robots, AI or music?</p><a class="btn" href="#room">Enter my 3D room</a></div>
 <ul>
 <li><a class="card" href="mailto:qfchon@gmail.com"><b>Email</b><span>qfchon@gmail.com</span></a></li>
@@ -242,59 +101,6 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 <p class="copy" hidden>This is a copy. The real website is <a href="https://chonfengqi.com/">chonfengqi.com</a>.</p></footer>
 </div>
 
-<style>
-/* the room */
-#ui{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-#ui>*{pointer-events:auto}
-#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;pointer-events:none!important}
-#hud a{pointer-events:auto;min-height:46px;box-shadow:0 6px 20px rgba(20,27,45,.18)}
-#count{background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
-#labels{position:absolute;inset:0;pointer-events:none!important}
-.lbl{position:absolute;left:0;top:0;background:#fff;color:var(--ink);font:600 15px Gabarito,sans-serif;padding:4px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,27,45,.2)}
-.tiny .lbl{font-size:12px;padding:2px 7px;border-radius:6px}
-.lbl.done{background:var(--ink);color:#fff}
-#prompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);border:0;background:var(--red);color:#fff;font:600 18px Gabarito,sans-serif;padding:12px 24px;border-radius:12px;box-shadow:0 10px 28px rgba(20,27,45,.3);min-height:52px;white-space:nowrap}
-#prompt b{font-weight:600}
-/* the strange lake */
-#prompt.odd,.light #prompt.odd{background:#5b35d5;padding:12px 28px 14px;font-size:21px;animation:odd 1.8s ease-in-out infinite}
-.light #prompt.odd:hover{background:#4522b4}
-/* the sleeping sun */
-.cy #prompt.odd{background:#ff9a2a;color:#2a0f00}
-.cy #prompt.odd small{color:#3d1800;font-weight:600}
-#prompt.odd small{display:block;font-size:15px;font-weight:500;color:#e6dcff;margin-bottom:5px}
-@keyframes odd{50%{transform:translateX(-50%) scale(1.05) rotate(-1deg)}}
-@media(prefers-reduced-motion:reduce){#prompt.odd{animation:none!important}}
-#prompt i{font-style:normal;background:rgba(255,255,255,.25);border-radius:6px;padding:1px 8px;margin-left:10px;font-size:15px}
-#help{position:absolute;left:16px;bottom:16px;font-size:14px;font-weight:600;pointer-events:none;background:rgba(255,255,255,.88);padding:8px 14px;border-radius:10px}
-#zoom{position:absolute;right:16px;bottom:16px;display:grid;gap:8px}
-#zoom button{width:50px;height:50px;border:0;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,27,45,.18);touch-action:manipulation}
-#zoom button:hover{background:var(--tint)}
-#zoom button:disabled{color:#a3adbd;cursor:default}
-#toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-12px);background:var(--ink);color:#fff;font-weight:600;padding:12px 22px;border-radius:12px;opacity:0;transition:.35s;pointer-events:none!important;text-align:center;width:max-content;max-width:calc(100% - 32px)}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#panel{position:absolute;top:76px;right:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:#fff;border-radius:18px;padding:28px;overflow:auto;box-shadow:0 24px 64px rgba(20,27,45,.32);transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
-#panel.open{transform:none;visibility:visible}
-#panel h2{font-size:34px;margin:4px 48px 16px 0}
-#panel p{margin:0 0 14px}
-#panel h3{font-size:20px;margin:0 0 12px}
-#panel .next{display:flex;margin-top:14px}
-#panel .tag{color:var(--red);font-weight:600;font-size:16px;margin:0}
-#panel ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:14px}
-#panel li{display:flex;gap:12px}
-.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:6px}
-#panel small{display:block;color:var(--mute);font-size:15px;line-height:1.45}
-#panel .me{float:right;width:120px;background:var(--sky);border-radius:14px;margin:50px 0 10px 14px}
-#close{position:absolute;z-index:1;top:14px;right:14px;width:46px;height:46px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);font-size:26px;line-height:1}
-.keys{display:flex;gap:3px;margin:6px 0 16px}
-.keys button{flex:1;height:104px;border:1px solid #c5cfdd;border-radius:0 0 8px 8px;background:#fff;color:var(--mute);display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;font-weight:600;font-size:14px}
-.keys button.on{background:var(--sky)}
-.pills{display:grid;gap:10px}
-.pills a{background:var(--tint);padding:12px 16px;border-radius:12px;text-decoration:none;overflow-wrap:anywhere}
-.pills a:hover{background:#d5eaf7}
-.pills b{display:block}
-@media(max-width:640px){#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:62vh;padding:22px 20px;transform:translateY(calc(100% + 30px))}#help{display:none}#prompt{bottom:22px;left:calc(50% - 32px)}#prompt.odd{bottom:182px;left:50%}}
-@media(pointer:coarse){#prompt i{display:none}}
-</style>
 <div id="ui" hidden>
 <div id="labels"></div>
 <div id="hud"><a class="btn w" href="#top">Back to page</a><div id="count">Explored 0/6</div></div>
@@ -326,101 +132,7 @@ h2{font-size:clamp(29px,3.7vw,50px)}
 <aside id="panel" aria-live="polite"><button id="close" aria-label="Close panel">×</button><div id="pbody"></div></aside>
 </div>
 
-<script>
-{
-const $=s=>document.querySelector(s),page=$('#page'),ui=$('#ui');
-/* which part shows: #room is the 3D room, anything else is the page */
-let room=null,back=0,timer;
-const route=()=>{
- const on=location.hash==='#room'&&!document.body.classList.contains('no3d');
- if(on===room)return;
- const first=room===null;room=on;clearTimeout(timer);window.stopTune?.();
- document.body.classList.toggle('in-room',on);
- if(on){back=first?0:scrollY;page.classList.add('away');ui.hidden=false;timer=setTimeout(()=>{page.hidden=true;},first?0:450);}
- else{page.hidden=false;ui.hidden=true;if(!first){const t=location.hash.length>1&&location.hash!=='#top'&&$(location.hash);t?t.scrollIntoView():scrollTo(0,back);}requestAnimationFrame(()=>page.classList.remove('away'));}
- window.setRoom?.(on);
-};
-addEventListener('hashchange',route);route();
-/* light and dark mode, for the page and the room together. The choice is remembered on this device */
-const html=document.documentElement,looks=document.querySelectorAll('.look');
-const nameLook=()=>looks.forEach(b=>{const l='Switch to '+(html.classList.contains('light')?'dark':'light')+' mode';b.setAttribute('aria-label',l);b.title=l;});
-const swap=quiet=>{const light=html.classList.toggle('light');try{localStorage.setItem('look',light?'light':'dark');}catch(e){}nameLook();if(quiet!==true)window.setLook?.(!light);};
-window.swapLook=swap;
-looks.forEach(b=>{
- b.innerHTML='<svg class="sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z"/></svg>';
- b.addEventListener('click',()=>{
-  if(window.warpLook?.())return;
-  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const v=document.startViewTransition(()=>swap());v.ready.catch(()=>{});v.finished.catch(()=>{});}
-  else swap();
- });
-});
-nameLook();
-/* the 3D view only draws while the hero is on screen */
-const seen={};
-new IntersectionObserver(es=>es.forEach(e=>seen[e.target.className]=e.isIntersecting)).observe($('.hero'));
-window.stageSeen=()=>seen.hero!==false;
-
-/* fade each piece in the first time it comes into view */
-if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const io=new IntersectionObserver(es=>{let n=0;es.forEach(({target:e,isIntersecting,boundingClientRect:b})=>{
-  if(!isIntersecting&&(b.bottom>0||!b.height))return;
-  io.unobserve(e);const wait=isIntersecting?80*n++:0;
-  setTimeout(()=>{e.classList.add('show');setTimeout(()=>e.classList.remove('rv','show'),700);},wait);
- });},{rootMargin:'0px 0px -8% 0px'});
- document.querySelectorAll('section:not(.hero) h2,.about .in,.facts,.aw .top,.ct p,.ct .btn,.card').forEach(e=>{e.classList.add('rv');io.observe(e);});
-}
-
-/* piano */
-let ac=null;
-const ringing=new Set();
-const SEMI=[0,2,4,5,7,9,11],hz=s=>261.63*2**(s/12);
-const tone=f=>{try{
- ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
- const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+1.6);g.connect(ac.destination);
- ringing.add(g);setTimeout(()=>ringing.delete(g),1700);
- [[1,'triangle',1],[2,'sine',.3],[3,'sine',.1]].forEach(([k,ty,v])=>{const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.value=f*k;a.gain.value=v;o.connect(a);a.connect(g);o.start(t);o.stop(t+1.7);});
-}catch(e){}};
-window.playNote=i=>{tone(hz(SEMI[i%7]+12*(i/7|0)));window.onNote?.(i);};
-/* songs: name, milliseconds per beat, then white keys counted from middle C, with :beats when a note is not one beat */
-const SONGS=[
- ['Twinkle, Twinkle, Little Star',380,'0 0 4 4 5 5 4:2 3 3 2 2 1 1 0:2'],
- ['Ode to Joy, Beethoven',360,'2 2 3 4 4 3 2 1 0 0 1 2 2:1.5 1:.5 1:2 2 2 3 4 4 3 2 1 0 0 1 2 1:1.5 0:.5 0:2'],
- ['Minuet in G, Petzold',440,'11 7:.5 8:.5 9:.5 10:.5 11 7 7 12 10:.5 11:.5 12:.5 13:.5 14 7 7 10 11:.5 10:.5 9:.5 8:.5 9 10:.5 9:.5 8:.5 7:.5 6 7:.5 8:.5 9:.5 7:.5 8:3'],
- ['Canon in D, Pachelbel',620,'9 8 7 6 5 4 5 6 7 6 5 4 3 2 3 1 0:2'],
- ['Jingle Bells, Pierpont',320,'2 2 2:2 2 2 2:2 2 4 0:1.5 1:.5 2:4 3 3 3:1.5 3:.5 3 2 2 2:.5 2:.5 4 4 3 1 0:4']
-];
-let song=-1,queue=[],told=null;
-/* only one tune at a time: stopping clears the notes still to come and fades the ones still sounding */
-window.stopTune=()=>{
- queue.forEach(clearTimeout);queue=[];
- if(ac)ringing.forEach(g=>{const t=ac.currentTime,v=g.gain.value;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+.05);});
- ringing.clear();
- const tell=told;told=null;tell?.('');
-};
-/* each call starts the next song from its beginning */
-window.playTune=(f,tell)=>{
- stopTune();song=(song+1)%SONGS.length;
- const [name,ms,notes]=SONGS[song];let at=0;
- notes.split(' ').forEach(x=>{const [i,beats=1]=x.split(':').map(Number);queue.push(setTimeout(()=>f(i),at));at+=beats*ms;});
- queue.push(setTimeout(stopTune,at+900));
- told=tell;tell?.(name);
-};
-const pk=$('#pk');
-const flash=b=>{b.classList.add('on');setTimeout(()=>b.classList.remove('on'),220);};
-const draw=()=>{
- const n=innerWidth<700?8:15;if(pk.dataset.n==n)return;pk.dataset.n=n;pk.style.setProperty('--n',n);
- let h='';for(let i=0;i<n;i++)h+=`<button data-s="${SEMI[i%7]+12*(i/7|0)}" data-i="${i}" tabindex="-1">${'CDEFGAB'[i%7]}</button>`;
- for(let i=0;i<n-1;i++)if(![2,6].includes(i%7))h+=`<button class="k" style="left:${(i+1)/n*100}%" data-s="${SEMI[i%7]+1+12*(i/7|0)}" tabindex="-1" aria-label="${'CDEFGAB'[i%7]} sharp"></button>`;
- pk.innerHTML=h;
-};
-draw();addEventListener('resize',draw);
-pk.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){flash(b);tone(hz(+b.dataset.s));}});
-/* small screens have fewer keys, so a high note lights the same letter lower down */
-$('#play').addEventListener('click',()=>playTune(i=>{const b=pk.querySelector(`[data-i="${i}"]`)||pk.querySelector(`[data-i="${i%7}"]`);if(b)flash(b);playNote(i);},
- name=>{$('#now').textContent=name&&'Playing '+name;$('#stop').hidden=!name;$('#play').textContent=name?'Play another':'Play a little tune';}));
-$('#stop').addEventListener('click',()=>{stopTune();$('#play').focus();});
-}
-</script>
+<script src="page.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="room.js"></script>
 <script src="styles.js"></script>
