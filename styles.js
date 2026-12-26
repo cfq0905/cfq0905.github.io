@@ -34,7 +34,7 @@ const CY='#00e5ff',PK='#ff2a8a',YE='#fcee0a',RD='#ff3b3b',GR='#4dff9d',NIGHT='#0
 const edge={about:CY,awards:YE,projects:CY,experience:GR,music:PK,contact:RD},poles=[],signs=[];
 let dark=false;
 /* while the island turns into the city, morph holds what already changed. parts are the pieces that move then */
-let morph=null;const parts={},nightFor=id=>dark&&!(morph&&!morph.worn.has(id));
+let morph=null;const parts={},nightFor=id=>dark&&!(morph&&(morph.back?morph.worn.has(id):!morph.worn.has(id)));
 const seen=()=>dark?'#5d6a9c':'#3ec6b8',been=r=>'#'+r.material.color.getHexString()===seen();
 /* they grow when seen from far away */
 const signSize=()=>inRoom()?Math.max(1.22,Math.min(1.9,37*cam.position.length()/innerHeight)):1.22;
@@ -182,9 +182,34 @@ const limb=(pts,r,m,par)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(
 const guest={on:false,t:9,e:0,k:0,food:[]};
 /* the wave that turns the island into the city: a material that melts can be cut off by the distance to the lake (M.x) or by the height (M.y), in little cubes with a neon edge */
 const wave={value:new THREE.Vector2()},tide=()=>({M:{value:new THREE.Vector3(0,0,1e3)},L:{value:0}}),front2={sea:tide(),town:tide(),floor:tide()};
-const melt=(m,u)=>{m.userData.melt=u;m.onBeforeCompile=s=>{s.uniforms.wC=wave;s.uniforms.wM=m.userData.melt.M;s.uniforms.wL=m.userData.melt.L;
+const edgeA={value:new THREE.Color('#00e5ff')},edgeB={value:new THREE.Color('#ff2b99')};
+const melt=(m,u)=>{m.userData.melt=u;m.onBeforeCompile=s=>{s.uniforms.wC=wave;s.uniforms.wF=edgeA;s.uniforms.wG=edgeB;s.uniforms.wM=m.userData.melt.M;s.uniforms.wL=m.userData.melt.L;
   s.vertexShader='varying vec3 wP;uniform vec3 wM;uniform vec2 wC;uniform float wL;\n'+s.vertexShader.replace('#include <project_vertex>','vec4 wQ=modelMatrix*vec4(transformed,1.);float wV=wM.x*distance(wQ.xz,wC)+wM.y*wQ.y+wM.z;if(wQ.y>.06||wQ.y<-1.5)wQ.y+=wL*exp(-wV*wV*.35);wP=wQ.xyz;vec4 mvPosition=viewMatrix*wQ;gl_Position=projectionMatrix*mvPosition;');
-  s.fragmentShader='varying vec3 wP;uniform vec3 wM;uniform vec2 wC;\n'+s.fragmentShader.replace('void main() {','void main() {float wD=distance(wP.xz,wC);vec3 wB=floor(wP*(wD<19.?2.7:.9)+.01);float wN=fract(sin(dot(wB,vec3(12.99,78.23,37.72)))*43758.5),wE=wM.x*wD+wM.y*wP.y+wM.z+(wN-.5)*(wM.x==0.?.7:wM.x*2.2);if(wE<0.)discard;').replace('#include <premultiplied_alpha_fragment>','#include <premultiplied_alpha_fragment>\nif(wE<1.3)gl_FragColor=vec4(mix(gl_FragColor.rgb,wN<.5?vec3(0.,.9,1.):vec3(1.,.17,.6),smoothstep(1.3,.1,wE)),max(gl_FragColor.a,smoothstep(1.3,.1,wE)*step(.3,gl_FragColor.a)));');};return m;};
+  s.fragmentShader='varying vec3 wP;uniform vec3 wM,wF,wG;uniform vec2 wC;\n'+s.fragmentShader.replace('void main() {','void main() {float wD=distance(wP.xz,wC);vec3 wB=floor(wP*(wD<19.?2.7:.9)+.01);float wN=fract(sin(dot(wB,vec3(12.99,78.23,37.72)))*43758.5),wE=wM.x*wD+wM.y*wP.y+wM.z+(wN-.5)*(wM.x==0.?.7:wM.x*2.2);if(wE<0.)discard;').replace('#include <premultiplied_alpha_fragment>','#include <premultiplied_alpha_fragment>\nif(wE<1.3)gl_FragColor=vec4(mix(gl_FragColor.rgb,wN<.5?wF:wG,smoothstep(1.3,.1,wE)),max(gl_FragColor.a,smoothstep(1.3,.1,wE)*step(.3,gl_FragColor.a)));');};return m;};
+/* a big red question mark, for the things that change the world */
+const question=par=>{const q=grp(0,0,0,par),V=new THREE.MeshStandardMaterial({color:'#ef3328',roughness:.35,emissive:'#a3140c',emissiveIntensity:.55}),edge=new THREE.MeshBasicMaterial({color:'#fffaf0',side:THREE.BackSide}),pts=[[-.52,1.42],[-.46,1.78],[-.2,2.04],[.14,2.06],[.44,1.86],[.52,1.52],[.38,1.22],[.12,.98],[.02,.72],[.02,.52]].map(([x,y])=>new THREE.Vector3(x,y,0));
+ [[.185,V],[.25,edge]].forEach(([r,m])=>{add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,r,16),m,0,0,0,q);[pts[0],pts[9]].forEach(p=>sp(r,m,p.x,p.y,p.z,q));sp(r*1.16,m,.02,.06,0,q);});q.traverse(o=>{if(o.isMesh&&o.material===V)o.castShadow=true;});return q;};
+/* in the dark city a small sun sleeps in a glass tube. Whoever wakes it brings the day back */
+const pod={g:new THREE.Group()},podAt=[.495,5.44],brolly=new THREE.Group();scene.add(pod.g);room.OB.push([-.05,1.05,4.9,6]);bod.parent.add(brolly);brolly.visible=false;
+const makePod=()=>{if(pod.sun)return;const std=(c,e,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.4,metalness:.3,emissive:e||'#000000'},o||{})),base=pod.base=grp(podAt[0],0,podAt[1],pod.g),K=std('#1b2047','#0b0e26'),L=std('#39417e','#171b40'),Y=basic('#ffc93a'),w=basic('#ffffff');base.rotation.y=Q;
+ cy(.72,.82,.16,K,0,.08,0,base);cy(.6,.68,.34,L,0,.32,0,base);cy(.62,.62,.05,K,0,.51,0,base);[[.73,.17],[.62,.535]].forEach(([r,y])=>{const o=ring(r,.022,Y,0,y,0,base);o.rotation.x=Math.PI/2;});
+ {const o=add(new THREE.CylinderGeometry(.655,.69,.24,40,1,true,-.72,1.44),basic('#ffffff',{map:tex(canvas(512,96,q=>{q.fillStyle='#ffc93a';q.fillRect(0,0,512,96);q.fillStyle='#14172f';for(let i=-1;i<22;i++)[0,84].forEach(y=>{q.beginPath();q.moveTo(i*26,y);q.lineTo(i*26+13,y);q.lineTo(i*26+22,y+12);q.lineTo(i*26+9,y+12);q.fill();});q.font='700 52px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('DO NOT WAKE',256,50,440);}))}),0,.32,0,base);o.userData.live=true;}
+ [-1,1].forEach(d=>{limb([[d*.6,.3,-.25],[d*.95,.22,-.3],[d*1.02,.04,-.1],[d*.8,.035,.35]],.035,K,base);sp(.055,basic(d<0?CY:PK),d*.8,.05,.36,base);});join(base);
+ const glassy=(o,k)=>new THREE.MeshBasicMaterial(Object.assign({color:'#ffe9b8',transparent:true,opacity:k,depthWrite:false,blending:THREE.AdditiveBlending},o));pod.glass=grp(podAt[0],0,podAt[1],pod.g);pod.glass.rotation.y=Q;add(new THREE.CylinderGeometry(.54,.54,1.24,40,1,true),glassy({side:THREE.DoubleSide},.1),0,1.16,0,pod.glass);[-.4,-.33].forEach((x,i)=>{const o=add(new THREE.PlaneGeometry(i?.02:.05,.9),glassy({color:'#ffffff'},.55),x,1.2,.36,pod.glass);});
+ pod.lidY=1.8;pod.lid=grp(podAt[0],pod.lidY,podAt[1],pod.g);cy(.6,.6,.09,K,0,0,0,pod.lid);cy(.34,.52,.16,L,0,.12,0,pod.lid);{const o=ring(.6,.022,Y,0,0,0,pod.lid);o.rotation.x=Math.PI/2;}join(pod.lid);
+ /* the sun: short rays, a sleeping face and a face that is awake */
+ const S=pod.sun=grp(podAt[0],1.12,podAt[1],pod.g);S.rotation.y=Q;pod.rays=grp(0,0,-.02,S);sp(.25,basic('#ffbf2e'),0,0,0,S);for(let i=0;i<10;i++){const a=i/10*Math.PI*2,o=add(new THREE.ConeGeometry(.055,.13,4),basic(i%2?'#ff9a2a':'#ffd34d'),Math.cos(a)*.345,Math.sin(a)*.345,0,pod.rays);o.rotation.z=a-Math.PI/2;}join(pod.rays);
+ const ink=basic('#6a2c05'),shut=grp(0,0,0,S),awake=grp(0,0,0,S);[-1,1].forEach(d=>{const m=ring(.04,.011,ink,d*.095,.03,.235,shut,Math.PI);m.rotation.z=Math.PI;sp(.034,ink,d*.095,.035,.228,awake,1,1.3,.5);sp(.011,w,d*.095+.012,.055,.246,awake);sp(.034,basic('#ff7d5c'),d*.158,-.035,.19,S,1,.65,.5);});sp(.016,ink,0,-.05,.248,shut);{const m=ring(.05,.013,ink,0,-.035,.24,awake,Math.PI);m.rotation.z=Math.PI;}
+ pod.wake=on=>{shut.visible=!on;awake.visible=on;};pod.wake(false);
+ const soft2=tex(canvas(128,128,q=>{const g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,205,90,1)');g.addColorStop(.35,'rgba(255,160,50,.4)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,128,128);}));pod.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:soft2,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pod.halo.scale.setScalar(1.7);S.add(pod.halo);
+ pod.pool=add(new THREE.PlaneGeometry(4.6,4.6),basic('#ffffff',{map:soft2,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}),podAt[0],.045,podAt[1],pod.g);pod.pool.rotation.x=-Math.PI/2;
+ const z=tex(canvas(64,64,q=>{q.fillStyle='#ffe9a8';q.font='700 56px "Chakra Petch",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('z',32,30);}));pod.zz=[0,1,2].map(()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:z,transparent:true,depthWrite:false,fog:false}));pod.g.add(o);return o;});
+ pod.mark=question(pod.g);pod.mark.position.set(podAt[0],2.15,podAt[1]);
+ const zone=add(new THREE.CylinderGeometry(.85,.85,3.6,14),new THREE.MeshBasicMaterial({visible:false}),podAt[0],1.8,podAt[1],pod.g);zone.userData={live:true,run:()=>{},spot:[1.75,5.75],on:()=>inRoom()&&dark};room.picks.push(zone);
+ /* the umbrella for the way down */
+ const cloth=['#fffdf7','#e4572e'].map(c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,emissive:c,emissiveIntensity:.25}));cy(.022,.022,1.25,new THREE.MeshLambertMaterial({color:'#fffaf0'}),0,.62,0,brolly);for(let i=0;i<10;i++){const o=add(new THREE.ConeGeometry(.92,.42,2,1,true,i*Math.PI/5,Math.PI/5),cloth[i%2],0,1.2,0,brolly);o.userData.cloth=true;}sp(.045,cloth[1],0,1.43,0,brolly);podPose(0);};
+const podPose=t=>{const b=Math.sin(t*1.5);pod.wake(false);pod.sun.position.set(podAt[0],1.12+b*.05,podAt[1]);pod.sun.scale.set(1+b*.03,1-b*.03,1+b*.03);pod.sun.rotation.set(.1,Q,Math.sin(t*.8)*.12);pod.rays.rotation.z=t*.15;pod.halo.material.opacity=.34+b*.08;pod.pool.material.opacity=.8+b*.12;pod.glass.visible=pod.lid.visible=pod.base.visible=true;pod.base.scale.y=1;pod.lid.position.y=pod.lidY;pod.lid.rotation.x=0;pod.mark.position.y=2.15+Math.sin(t*2)*.08;pod.mark.rotation.y=Q+Math.sin(t*1.1)*.42;pod.mark.scale.setScalar(.58*(1+Math.sin(t*4)*.02));
+ pod.zz.forEach((o,i)=>{const s=(t*.28+i/3)%1;o.visible=true;o.position.set(podAt[0]+.35+s*.5+Math.sin(s*7+i)*.08,1.5+s*1.1,podAt[1]-.35-s*.3);o.scale.setScalar(.14+s*.2);o.material.opacity=Math.sin(s*Math.PI);});};
 /* three small robots live in the night: two cats and a puppy that float around */
 const crew=new THREE.Group(),fx=new THREE.Group(),bots=[],botHome=[[-1.5,4.6],[4.6,3.4],[-3.2,-2.7]];scene.add(crew,fx);fx.visible=false;
 const beat=[];let nextBeat=0;
@@ -548,12 +573,11 @@ const daytime=()=>{
  /* on the home page only this small island shows, on the plain blue */
  {const g=group(0,0,0,mini);g.rotation.y=Q;const a=land(10.2,10.4,LAWN,-.5,'#86ad66',g),b=land(10.7,11.2,-.45,-1.3,'#e9c793',g);[a,b].forEach(o=>{o.scale.set(1.24,1,1.03);o.position.z=-.9;});}
  /* the strange lake: a big question mark over the pond, water that turns, and bubbles */
- {const g=group(-4.4,0,6.2),q=group(0,1.05,0,g),V=std('#7a4dff',{roughness:.35,emissive:'#4a1fd0',emissiveIntensity:.55}),edge=new THREE.MeshBasicMaterial({color:'#fffaf0',side:THREE.BackSide}),pts=[[-.52,1.42],[-.46,1.78],[-.2,2.04],[.14,2.06],[.44,1.86],[.52,1.52],[.38,1.22],[.12,.98],[.02,.72],[.02,.52]].map(([x,y])=>[x,y,0]);
-  [[.185,V],[.25,edge]].forEach(([r,m])=>{const w=grp(0,0,0,q);limb(pts,r,m,w).geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v))),48,r,16);[pts[0],pts[9]].forEach(p=>sp(r,m,...p,w));sp(r*1.16,m,.02,.06,0,w);});
+ {const g=group(-4.4,0,6.2),q=question(g);
   const spin=add(new THREE.CircleGeometry(1,48),basic('#ffffff',{transparent:true,opacity:.85,depthWrite:false,map:tex(canvas(256,256,c=>{c.translate(128,128);for(let a=0;a<5;a++){c.strokeStyle=a%2?'#b79bff':'#6a3df0';c.lineCap='round';for(let i=0;i<60;i++){const r=6+i*1.95,w=a*1.257+i*.075;c.globalAlpha=(1-i/60)*.9;c.lineWidth=16-i*.18;c.beginPath();c.arc(0,0,r,w,w+.12);c.stroke();}}}))}),0,.056,0,g);
-  spin.rotation.x=-Math.PI/2;const drops=[0,1,2,3,4,5].map(i=>sp(.07+(i%3)*.03,basic(i%2?'#c9b5ff':'#ffffff',{transparent:true,opacity:.8}),0,0,0,g));g.traverse(o=>{o.userData.live=o.userData.raw=true;});q.traverse(o=>{if(o.isMesh&&o.material===V)o.castShadow=true;});
-  parts.mark={g,q,spin};dayTicks.push(t=>{const m=morph&&morph.dive?morph.t:0,k=Math.max(0,1-Math.max(0,m-.25)/.5),up=Math.sin(Math.min(1,m/.35)*Math.PI/2)*.55;q.position.y=1.05+Math.sin(t*2)*.12+up-(1-k*k)*3.2;q.rotation.y=Math.sin(t*1.1)*.42+m*m*16;q.scale.setScalar((1+Math.sin(t*4)*.025)*(.25+.75*k));q.visible=!(morph&&!morph.dive&&morph.t>1)&&k>0;spin.rotation.z=t*(.9+m*5);const w=(1+Math.min(1,m)*.35)*(morph?Math.max(.001,1-Math.max(0,morph.t-1.5)/.8):1);spin.scale.set(2*w,1.02*w,1);
-   drops.forEach((o,i)=>{const s=(t*(.35+(i%3)*.08)+i*.37)%1;o.position.set(Math.sin(i*2.4)*1.3,.1+s*1.5,Math.cos(i*2.4)*.6);o.scale.setScalar(morph&&morph.t>1.2?.001:Math.sin(s*Math.PI)+.001);});});
+  spin.rotation.x=-Math.PI/2;const drops=[0,1,2,3,4,5].map(i=>sp(.07+(i%3)*.03,basic(i%2?'#c9b5ff':'#ffffff',{transparent:true,opacity:.8}),0,0,0,g));g.traverse(o=>{o.userData.live=o.userData.raw=true;});
+  parts.mark={g,q,spin};dayTicks.push(t=>{const here=morph&&morph.back?Math.max(.001,over((morph.r-far((-4.4+6.2)*SQ,(6.2+4.4)*SQ))/5)):1,m=morph&&morph.dive?morph.t:0,k=Math.max(0,1-Math.max(0,m-.25)/.5),up=Math.sin(Math.min(1,m/.35)*Math.PI/2)*.55;q.position.y=1.05+Math.sin(t*2)*.12+up-(1-k*k)*3.2;q.rotation.y=Math.sin(t*1.1)*.42+m*m*16;q.scale.setScalar(.9*here*(1+Math.sin(t*4)*.025)*(.25+.75*k));q.visible=!(morph&&!morph.back&&!morph.dive&&morph.t>1)&&k>0;spin.rotation.z=t*(.9+m*5);const w=(1+Math.min(1,m)*.35)*(morph&&!morph.back?Math.max(.001,1-Math.max(0,morph.t-1.5)/.8):here);spin.scale.set(2*w,1.02*w,1);
+   drops.forEach((o,i)=>{const s=(t*(.35+(i%3)*.08)+i*.37)%1;o.position.set(Math.sin(i*2.4)*1.3,.1+s*1.5,Math.cos(i*2.4)*.6);o.scale.setScalar(morph&&(morph.back?here<.5:morph.t>1.2)?.001:Math.sin(s*Math.PI)+.001);});});
   /* a click on it walks there, then the question shows */
   const zone=add(new THREE.CylinderGeometry(1.7,1.7,3.6,16),new THREE.MeshBasicMaterial({visible:false}),0,1.7,0,g);zone.scale.z=.7;zone.userData={live:true,raw:true,run:()=>{},spot:[(-4.4+8.4)*Math.SQRT1_2,(8.4+4.4)*Math.SQRT1_2],on:()=>inRoom()&&!dark};room.picks.push(zone);}
  dayTicks.concat(lawnTicks).forEach(f=>f(0));live(parts.town);
@@ -576,25 +600,12 @@ const petIt=q=>{q.happy=3;q.bored=q.seen=0;const p=bod.parent.position;room.face
 /* sit down with the friends at the picnic and eat */
 const picnicAt=[9.49,2.43],toScene=(u,v,y)=>new THREE.Vector3((u+v)*SQ,y||0,(v-u)*SQ);
 const joinIn=()=>{room.face=null;Object.assign(guest,{on:true,t:0,e:0,k:0,from:bod.parent.position.clone(),turn:bod.parent.rotation.y});room.ride={kind:'picnic',at:toScene(...picnicAt),off(){room.ride=null;guest.on=false;guest.food.forEach(f=>{f.g.visible=false;});const p=bod.parent,s=[[9.8,1.35],[10.95,2.7],[8.9,1.3],[0,5.6]].find(([u,v])=>onIsle((u+v)*SQ,(v-u)*SQ))||[0,5.6];p.position.copy(toScene(...s));bod.rotation.x=0;}};};
-/* travel: jump into the gate, and the new world opens out of the ring until it fills the screen */
-let grab=null;
-const opening=(x,y,r0,colors,change,ready)=>{room.travelled=true;const w=innerWidth,h=innerHeight,q=Math.min(devicePixelRatio||1,1.5),c=canvas(Math.round(w*q),Math.round(h*q),()=>{}),old=canvas(c.width,c.height,k=>k.drawImage(R.domElement,0,0,c.width,c.height)),k2=c.getContext('2d');
- c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';R.domElement.parentNode.appendChild(c);const far=Math.hypot(Math.max(x,w-x),Math.max(y,h-y))*1.16;
- const paint=(k,t)=>{k2.setTransform(q,0,0,q,0,0);k2.globalCompositeOperation='source-over';k2.globalAlpha=1;k2.clearRect(0,0,w,h);const z=1+k*k*.55;k2.save();k2.translate(x,y);k2.scale(z,z);k2.rotate(k*k*.12);k2.translate(-x,-y);k2.drawImage(old,0,0,w,h);k2.restore();if(k<=0)return;
-  const r=r0+(far-r0)*Math.pow(k,2.1),edge=()=>{k2.beginPath();for(let i=0;i<=90;i++){const a=i/90*Math.PI*2,m=r*(1+k*(1-k)*(.16*Math.sin(a*5+t*5)+.1*Math.sin(a*9-t*7)));k2.lineTo(x+Math.cos(a)*m,y+Math.sin(a)*m);}k2.closePath();};
-  k2.globalCompositeOperation='destination-out';edge();k2.fill();k2.globalCompositeOperation='source-over';
-  [[60,.16,0],[34,.28,1],[16,.6,0],[5,1,2]].forEach(([l,a,i])=>{edge();k2.lineWidth=l;k2.globalAlpha=a;k2.strokeStyle=colors[i];k2.stroke();});
-  /* streaks of light that turn around the opening */
-  k2.lineCap='round';for(let i=0;i<34;i++){const a=i*2.399+t*(2.2+i%3),m=r*(1.05+(i*37%50)/90)+8;k2.globalAlpha=.75*(1-k*.6);k2.lineWidth=2+i%4;k2.strokeStyle=colors[i%3];k2.beginPath();k2.arc(x,y,m,a,a+.22+(i%5)*.07);k2.stroke();}};
- paint(0,0);change();let n=0,start=0,told=false;const step=now=>{if(n++<4){start=now;requestAnimationFrame(step);return;}if(!told){told=true;ready();}const k=(now-start)/1500;if(k>=1||!inRoom()){c.remove();return;}paint(Math.max(.0001,k),now/1000);requestAnimationFrame(step);};requestAnimationFrame(step);};
-const tints=()=>dark?['#8a5cff','#ff2d95','#ffffff']:['#ffc53a','#ff8a1f','#ffffff'];
-const onScreen=v=>{const p=v.clone().project(cam);return [(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight];};
 const hello=()=>room.toast(dark?'Welcome to the night city':'Welcome to the sunny island');
 /* the island turns into the city. A wave leaves the lake: grass and sea fall into cubes, the booths fly together and become one house, the pets become robots, the cars on the bridge take off and the town houses grow into towers */
 const lakeAt=[(-4.4+6.2)*SQ,(6.2+4.4)*SQ],landAt=[3.5,4.3],TOTAL=7.3;
 const step01=(x,a,b)=>soften((x-a)/(b-a)),over=k=>k<=0?0:k>=1?1:1+2.3*Math.pow(k-1,3)+1.3*Math.pow(k-1,2),far=(x,z)=>Math.hypot(x-wave.value.x,z-wave.value.y);
 const petBot=q=>{q.happy=3;q.bored=q.seen=0;const p=bod.parent.position;room.face=Math.atan2(q.x-p.x,q.z-p.z);};
-room.hint=()=>{if(!dark&&inRoom()&&!morph&&!room.ride&&!room.travelled)room.toast('Something strange is going on at the lake');};
+room.hint=()=>{if(inRoom()&&!morph&&!room.ride&&!room.travelled)room.toast(dark?'Something warm is sleeping in the glass tube':'Something strange is going on at the lake');};
 /* put the day or the night clothes on a piece of furniture */
 const wear=(o,s)=>{if(own.has(o))return;const e=s.list.get(o);o.visible=e?e[0]:false;if(e&&e[1])o.material=e[1];o.children.forEach(c=>wear(c,s));};
 /* a section on its way from its place on the island (0) to its place in the room (1) */
@@ -609,28 +620,32 @@ const effects=()=>{if(toy)return toy;const fade=tex(canvas(4,64,q=>{const g=q.cr
  const trail=[0,1,2,3,4,5,6].map(i=>{const g=new THREE.PlaneGeometry(.75,1);g.rotateX(-Math.PI/2);g.translate(0,0,-.5);const o=add(g,glowy(i%2?PK:CY,{map:fade,opacity:.85}),0,0,0,fx);o.visible=false;return o;});return toy={trail,wall,beam,bubble,rim,bits,list,flash,pop(x,y,z,s,c){const f=flash[nf++%14];f.o.position.set(x,y,z);f.o.material.color.set(c);f.t=0;f.s=s;}};};
 const floorCopy=()=>parts.floorM||(parts.floorM=night.list.get(floor)[1].map(m=>{const k=m.clone();k.userData={};return melt(k,front2.floor);}));
 /* while the visitor stands still on the island, the night and its shaders are prepared one by one, so the change starts at once */
-let ready=null,still=0;const prepare=dt=>{if(calm||dark||morph||grab||!inRoom()||ready===true)return;still=pace<.05&&!room.busy()&&!room.ride?still+dt:0;if(still<1)return;
- if(!ready){if(!night){const p=bod.parent.position.clone(),z=room.zoomNow(),f=room.face;setLook(true);setLook(false);bod.parent.position.copy(p);last.copy(p);room.face=f;room.setZoom(z);}
-  effects();const list=new Map(),take=o=>{const m=o.material;if(m&&!list.has(m))list.set(m,o);};[seaside,cosy,...Object.values(extra),fx,crew,outside].forEach(g=>g.traverse(take));[day,night].forEach(s=>s.list.forEach(([v,m],o)=>{if(m&&v&&!list.has(m))list.set(m,o);}));list.set(floorCopy(),floor);heroes[nightHero].g.traverse(take);ready=[...list];return;}
- const [m,o]=ready.shift(),lights=[hemi,sun,lamp,glow,...[...night.list.keys()].filter(l=>l.isPointLight&&l!==lamp&&l!==glow)],old=o.material;o.material=m;R.compile({fog:haze,environment:null,background:null,isScene:true,traverseVisible:f=>lights.forEach(f),traverse:f=>f(o)},cam);o.material=old;if(!ready.length)ready=true;};
-const startMorph=(cx,cz,dive)=>{if(morph||grab||dark||!inRoom())return;if(room.ride)room.ride.off();room.face=null;room.travelled=true;const P=bod.parent;
+let ready=null,still=0;const prepare=dt=>{if(calm||morph||!inRoom()||ready===true)return;still=pace<.05&&!room.busy()&&!room.ride?still+dt:0;if(still<1)return;
+ if(!ready){if(!night||!day){const p=bod.parent.position.clone(),z=room.zoomNow(),f=room.face,d=dark;setLook(!d);setLook(d);bod.parent.position.copy(p);last.copy(p);room.face=f;room.setZoom(z);}
+  effects();const list=new Map(),take=o=>{const m=o.material;if(m&&!list.has(m))list.set(m,o);};[seaside,cosy,...Object.values(extra),fx,crew,outside,pod.g,brolly].forEach(g=>g.traverse(take));[day,night].forEach(s=>s.list.forEach(([v,m],o)=>{if(m&&v&&!list.has(m))list.set(m,o);}));list.set(floorCopy(),floor);[dayHero,nightHero].forEach(k=>hero(k).g.traverse(take));heroes[dark?dayHero:nightHero].g.visible=false;
+  /* first with the lights of both worlds, then with the lights of the day only */
+  const few=[hemi,sun,lamp,glow],many=[...few,...[...night.list.keys()].filter(l=>l.isPointLight&&l!==lamp&&l!==glow)];ready=[...list].map(a=>[...a,many]);if(dark){const own2=new Set();[seaside,cosy,...Object.values(extra),hero(dayHero).g].forEach(g=>g.traverse(o=>own2.add(o.material)));day.list.forEach(([v,m])=>{if(v)own2.add(m);});ready.push(...[...list].filter(([m])=>own2.has(m)).map(a=>[...a,few]));}return;}
+ /* as many as fit in a few milliseconds, so nobody feels it */
+ const t0=performance.now();do{const [m,o,lights]=ready.shift(),old=o.material;o.material=m;R.compile({fog:haze,environment:null,background:null,isScene:true,traverseVisible:f=>lights.forEach(f),traverse:f=>f(o)},cam);o.material=old;}while(ready.length&&performance.now()-t0<4);if(!ready.length)ready=true;};
+/* each town house belongs to the tower nearest to it */
+const townHomes=()=>{if(!parts.homes){const taken=new Set();parts.homes=new Map();for(let i=0;i<6;i++){const u=17.6+i*1.42,v=-17.9,x=(u+v)*SQ,z=(v-u)*SQ;let b=-1,d=1e9;parts.tops.forEach(([a,c],j)=>{const w=Math.hypot(a-x,c-z);if(!taken.has(j)&&w<d){d=w;b=j;}});taken.add(b);parts.homes.set(b,[x,z,1.4+(i%3)*.22]);}}};
+const startMorph=(cx,cz,dive)=>{if(morph||dark||!inRoom())return;if(room.ride)room.ride.off();room.face=null;room.travelled=true;const P=bod.parent;
  if(calm){window.swapLook();P.position.set(landAt[0],0,landAt[1]);hello();return;}
  const from=P.position.clone(),turn=P.rotation.y;setLook(true);P.position.copy(from);last.copy(from);document.body.classList.remove('cy');
  /* now both worlds are there. Put the day clothes back on, and hide what the night adds until its moment comes */
- wave.value.set(cx,cz);morph={t:0,wait:4,worn:new Set(),dive,from,turn,ui:false,float:0,hits:{},cars:new Map(),pets:pets.map(()=>null)};
+ wave.value.set(cx,cz);edgeA.value.set('#00e5ff');edgeB.value.set('#ff2b99');pod.g.visible=false;morph={t:0,wait:4,worn:new Set(),dive,from,turn,ui:false,float:0,hits:{},cars:new Map(),pets:pets.map(()=>null)};
  seaside.visible=cosy.visible=true;mini.visible=false;Object.keys(isle).forEach(id=>{extra[id].visible=true;between(id,0,0);wear(spots[id],day);});[room.table,bean].forEach(o=>wear(o,day));signs.forEach(s=>s.draw());glowing.forEach((m,i)=>m.emissive.setHex(day.glow[i]));
  const M=morph,seen=o=>{const d=day.list.get(o);return !!d&&d[0];};M.roots=[...night.list].filter(([o,v])=>v[0]&&o.parent===scene&&!o.isLight&&!seen(o)).map(([o])=>o).filter(o=>o!==floor&&o!==wallB&&o!==wallL&&o.name!=='tower'&&!rug.includes(o)&&!Object.values(spots).includes(o));
  M.roots.forEach(o=>{o.visible=false;});rug.concat(wallB,wallL).forEach(o=>{o.visible=false;});M.tower=scene.children.find(o=>o.name==='tower');M.lights=[...night.list.keys()].filter(o=>o.isPointLight&&o!==lamp&&o!==glow).map(o=>[o,o.intensity]);
  floor.material=floorCopy();rings.forEach(r=>{r.visible=false;});heroes[nightHero].g.visible=false;hero(dayHero).g.visible=true;
  M.bg=new THREE.Color(haze.color);M.fog=new THREE.Fog(haze.color.getHex(),40,110);scene.background=M.bg;scene.fog=M.fog;sunAt(false);sun.shadow.needsUpdate=true;
- const e=effects();fx.visible=true;e.list.forEach(b=>{b.t=-1;});e.trail.forEach(o=>{o.visible=false;});e.flash.forEach(f=>{f.t=9;f.o.material.opacity=0;});bots.forEach(q=>{q.g.visible=false;});parts.fly.forEach(c=>{c.p.visible=false;});if(parts.rain)parts.rain.visible=false;M.neon=outside.children.filter(o=>o!==parts.city&&o!==parts.rain&&!parts.fly.some(c=>c.p===o));M.neon.forEach(o=>{o.visible=false;});
- /* each town house grows into the tower nearest to it */
- if(!parts.homes){const taken=new Set();parts.homes=new Map();for(let i=0;i<6;i++){const u=17.6+i*1.42,v=-17.9,x=(u+v)*SQ,z=(v-u)*SQ;let b=-1,d=1e9;parts.tops.forEach(([a,c],j)=>{const w=Math.hypot(a-x,c-z);if(!taken.has(j)&&w<d){d=w;b=j;}});taken.add(b);parts.homes.set(b,[x,z,1.4+(i%3)*.22]);}}
+ const e=effects();fx.visible=true;{const c=new THREE.Color();e.list.forEach((b,i)=>{b.t=-1;e.bits.setColorAt(i,c.set([CY,PK,YE,'#8a5cff'][i%4]));});e.bits.instanceColor.needsUpdate=true;e.wall.material.color.set('#36d8ff');}e.trail.forEach(o=>{o.visible=false;});e.flash.forEach(f=>{f.t=9;f.o.material.opacity=0;});bots.forEach(q=>{q.g.visible=false;});parts.fly.forEach(c=>{c.p.visible=false;});if(parts.rain)parts.rain.visible=false;M.neon=outside.children.filter(o=>o!==parts.city&&o!==parts.rain&&!parts.fly.some(c=>c.p===o));M.neon.forEach(o=>{o.visible=false;});
+ townHomes();
  room.ride={kind:'morph',at:from.clone(),off(){if(!inRoom()&&morph)endMorph();}};room.setZoom(1.5);};
-const endMorph=()=>{const M=morph;if(!M)return;morph=null;room.ride=null;room.pan=null;if(!M.ui)window.swapLook(true);[front2.sea,front2.town,front2.floor,...Object.keys(isle).map(id=>front2[id])].forEach(u=>{u.M.value.set(0,0,1e3);u.L.value=0;});
+const endMorph=()=>{const M=morph;if(!M)return;morph=null;pod.g.scale.setScalar(1);pod.g.position.set(0,0,0);room.ride=null;room.pan=null;if(!M.ui)window.swapLook(true);[front2.sea,front2.town,front2.floor,...Object.keys(isle).map(id=>front2[id])].forEach(u=>{u.M.value.set(0,0,1e3);u.L.value=0;});
  wallB.scale.y=wallL.scale.y=1;wallB.position.y=wallL.position.y=2;rug.forEach(o=>o.scale.set(1,1,1));M.tower.position.y=-13.35;parts.tops.forEach(([x,z,top],i)=>parts.city.setMatrixAt(i,mx.makeTranslation(x,top-13,z)));parts.city.instanceMatrix.needsUpdate=true;M.lights.forEach(([l,i])=>{l.intensity=i;});parts.mix.value=1;
  M.neon.forEach(o=>{o.visible=true;});parts.fly.forEach(c=>{c.p.visible=true;c.p.scale.setScalar(1);c.p.rotation.z=0;});if(parts.rain){parts.rain.visible=true;parts.rain.material.opacity=.28;}parts.road.forEach(g=>{g.visible=true;});parts.town.scale.y=1;parts.town.visible=true;pets.forEach(q=>{q.g.visible=true;});
- bots.forEach((q,k)=>{q.g.visible=true;q.g.scale.setScalar(.92);q.g.position.y=0;[q.x,q.z]=botHome[k];q.to=null;q.rest=1+k;});fx.visible=false;const p=bod.parent;p.position.set(landAt[0],0,landAt[1]);p.rotation.y=Q;last.copy(p.position);bod.rotation.set(0,0,0);setLook(true);rings.forEach(r=>{r.visible=inRoom();});signs.forEach(s=>s.draw());if(inRoom())hello();};
+ bots.forEach((q,k)=>{q.g.visible=true;q.g.scale.setScalar(.92);q.g.position.y=0;[q.x,q.z]=botHome[k];q.to=null;q.rest=1+k;});fx.visible=brolly.visible=false;const p=bod.parent,land=M.back?dayLand:landAt;p.position.set(land[0],0,land[1]);podPose(0);p.rotation.y=Q;last.copy(p.position);bod.rotation.set(0,0,0);setLook(!M.back);rings.forEach(r=>{r.visible=inRoom();});signs.forEach(s=>s.draw());if(inRoom())hello();};
 const mx=new THREE.Matrix4(),mp=new THREE.Vector3(),mq=new THREE.Quaternion(),ms=new THREE.Vector3(),mc=new THREE.Color(),sky=['#9ccdec','#ffb08a','#7a2f86',NIGHT].map(c=>new THREE.Color(c)),was2=new THREE.Vector3();
 const morphMove=(t,dt)=>{const M=morph,e=effects(),P=bod.parent;outside.visible=true;ticks.forEach(f=>f(t,dt));if(seaside.visible)dayTicks.forEach(f=>f(t));if(cosy.visible)lawnTicks.forEach(f=>f(t));scene.background=M.bg;scene.fog=M.fog;
  if(M.wait>0)M.wait--;else M.t+=Math.min(dt,.04);const T=M.t,s=Math.max(0,T-.85),r=4.6*s+.95*s*s*s,cx=wave.value.x,cz=wave.value.y;
@@ -666,18 +681,72 @@ const morphMove=(t,dt)=>{const M=morph,e=effects(),P=bod.parent;outside.visible=
   const b=e.bubble,k=over(step01(T,.35,.95));b.visible=k>0&&T<6.45;b.position.set(P.position.x,y+.76,P.position.z);b.scale.setScalar(Math.max(.01,k*(1.06+Math.sin(t*3)*.02)*(1+step01(T,6.25,6.45)*.35)));e.rim.quaternion.copy(cam.quaternion);if(T>6.4&&!M.burst){M.burst=true;e.pop(P.position.x,.8,P.position.z,1.7,CY);}
   room.ride.at.set(P.position.x*(1-up*.7),0,P.position.z*(1-up*.7));const wideOut=innerWidth<innerHeight*.8?2.75:1.86;room.setZoom(T<.7?1.5:T<5.4?wideOut:1.4);const look=step01(T,2.2,3.4)*(1-step01(T,4.5,5.6));room.pan=(room.pan||new THREE.Vector3()).set(.3*look,0,-4.4*look);last.copy(P.position);}
  if(T>3.3&&!M.ui){M.ui=true;window.swapLook(true);document.body.classList.add('cy');}
- rings.forEach((o,i)=>{o.visible=T>6+i*.09;});nightDraw();if(T>=TOTAL||!inRoom())endMorph();};
-/* the sun and moon button in the room opens the other world from where the visitor stands */
-window.warpLook=()=>{if(calm||!inRoom()||!bod.parent)return false;if(morph||grab)return true;if(!dark){const p=bod.parent.position;startMorph(p.x,p.z,false);return true;}const c=bod.parent.position.clone();c.y+=.7;grab=()=>{const [x,y]=onScreen(c);opening(x,y,6,tints(),window.swapLook,()=>{hello();setTimeout(room.hint,5000);});};return true;};
+ rings.forEach((o,i)=>{o.visible=T>6+i*.09;});if(T>5.7){pod.g.visible=true;podPose(t);pod.g.scale.setScalar(Math.max(.001,over(step01(T,5.7,6.4))));pod.g.position.set(podAt[0]*(1-pod.g.scale.x),0,podAt[1]*(1-pod.g.scale.x));}nightDraw();if(T>=TOTAL||!inRoom())endMorph();};
+/* night to day: the small sun wakes up, breaks its glass and climbs into the sky. Its light turns the city back into the island: the house opens, the booths fly out, the towers shrink to town houses, the cars land on the bridge and the robots become pets again */
+const dayLand=[5.23,3.54],ENDBACK=7.5;
+const startBack=()=>{if(morph||!dark||!inRoom())return;if(room.ride)room.ride.off();room.face=null;room.travelled=true;const P=bod.parent;
+ if(calm){window.swapLook();P.position.set(dayLand[0],0,dayLand[1]);hello();return;}
+ const from=P.position.clone(),turn=P.rotation.y;if(!day){setLook(false);setLook(true);P.position.copy(from);last.copy(from);}
+ hero(dayHero).g.visible=false;wave.value.set(podAt[0],podAt[1]);morph={back:true,t:0,wait:4,worn:new Set(),from,turn,ui:false,float:0,r:0,cars:[],bots:bots.map(()=>null)};const M=morph,seen=o=>{const d=day.list.get(o);return !!d&&d[0];};
+ edgeA.value.set('#ffd23f');edgeB.value.set('#8be36b');front2.sea.M.value.set(-1,0,0);front2.floor.M.value.set(1,0,0);front2.town.M.value.set(0,-1,-9);Object.keys(isle).forEach(id=>front2[id].M.value.set(0,-1,-9));
+ seaside.visible=cosy.visible=true;mini.visible=false;floor.material=floorCopy();
+ M.roots=[...night.list].filter(([o,v])=>v[0]&&o.parent===scene&&!o.isLight&&!seen(o)).map(([o])=>o).filter(o=>o!==floor&&o!==wallB&&o!==wallL&&o.name!=='tower'&&!rug.includes(o)&&!Object.values(spots).includes(o));
+ M.tower=scene.children.find(o=>o.name==='tower');M.lights=[...night.list.keys()].filter(o=>o.isPointLight&&o!==lamp&&o!==glow).map(o=>[o,o.intensity]);M.neon=outside.children.filter(o=>o!==parts.city&&o!==parts.rain&&!parts.fly.some(c=>c.p===o));
+ M.bg=new THREE.Color(NIGHT);M.fog=new THREE.Fog(NIGHT,30,72);scene.background=M.bg;scene.fog=M.fog;sunAt(false);townHomes();
+ pets.forEach(q=>{q.g.visible=false;});parts.road.forEach(g=>{g.visible=false;});rings.forEach(r=>{r.visible=false;});
+ const e=effects(),c=new THREE.Color();fx.visible=true;e.bubble.visible=false;e.beam.material.opacity=0;e.list.forEach((b,i)=>{b.t=-1;e.bits.setColorAt(i,c.set(['#ff8f6b','#fff6e2','#f2c14e','#7cc96a','#ff9ec4'][i%5]));});e.bits.instanceColor.needsUpdate=true;e.wall.material.color.set('#ffcf4a');e.trail.forEach(o=>{o.visible=false;});e.flash.forEach(f=>{f.t=9;f.o.material.opacity=0;});
+ room.ride={kind:'morph',at:from.clone(),off(){if(!inRoom()&&morph)endMorph();}};room.setZoom(1.1);};
+const backMove=(t,dt)=>{const M=morph,e=effects(),P=bod.parent;outside.visible=true;ticks.forEach(f=>f(t,dt));seaside.visible=cosy.visible=true;dayTicks.forEach(f=>f(t));lawnTicks.forEach(f=>f(t));scene.background=M.bg;scene.fog=M.fog;
+ if(M.wait>0)M.wait--;else M.t+=Math.min(dt,.04);const T=M.t,s=Math.max(0,T-1.25),r=M.r=4.6*s+.95*s*s*s;
+ /* first light: purple, then peach, then a blue sky */
+ {const k=step01(T,1.1,4.5),a=(1-k)*3,i=Math.min(2,a|0);M.bg.copy(sky[i]).lerp(sky[i+1],a-i);M.fog.color.copy(M.bg);const d=cam.position.length();M.fog.near=d+8+8*k;M.fog.far=d+50+28*k;parts.mix.value=1-step01(T,2.2,4.8);
+  [hemi,sun].forEach((l,j)=>{const a=night.lamps[j],b=day.lamps[j];l.color.setHex(a[0]).lerp(mc.setHex(b[0]),k);if(l.groundColor)l.groundColor.setHex(a[1]).lerp(mc.setHex(b[1]),k);l.intensity=j?a[2]*(1-step01(T,.2,.9))+b[2]*step01(T,2.2,4.4):a[2]+(b[2]-a[2])*k;});M.lights.forEach(([l,i])=>{l.intensity=i*(1-step01(T,1.3,3.2));});}
+ front2.sea.M.value.set(-1,0,s?r:-3);front2.sea.L.value=s?.8:0;front2.floor.M.value.set(1,0,s?-r:50);floor.visible=r<24;
+ /* the wave of sunlight, with petals */
+ e.wall.visible=s>0&&r<70;e.wall.position.set(podAt[0],(r<14?0:-1)+.9,podAt[1]);e.wall.scale.set(r,2.4,r);e.wall.material.opacity=.7*(1-step01(r,18,60));
+ e.list.forEach((b,i)=>{if(b.t<0&&s>0&&r>far(b.x,b.z))b.t=0;if(b.t>=0)b.t+=dt;const k=b.t/1.5,q=b.t<0||k>1?0:Math.sin(k*Math.PI)*b.s;mx.compose(mp.set(b.x+Math.sin(b.t*3+i)*.3,k*(1.3-k)*b.h*2.2,b.z),mq.setFromAxisAngle(ms.set(.6,.7,.4).normalize(),b.t*5+i),ms.set(Math.max(.0001,q),Math.max(.0001,q*.35),Math.max(.0001,q)));e.bits.setMatrixAt(i,mx);});e.bits.instanceMatrix.needsUpdate=true;
+ e.flash.forEach(f=>{f.t+=dt;const k=Math.min(1,f.t/.5);f.o.visible=k<1;f.o.scale.setScalar(f.s*(.9+k*1.4));f.o.material.opacity=.85*(1-k)*(1-k);});
+ /* the sun wakes, shakes, breaks out and climbs behind the island */
+ {const w=step01(T,.15,.45),up=step01(T,1.05,3.6),out=step01(T,5.3,7.2),k=Math.max(0,Math.min(1,(T-.95)/.5));pod.wake(w>.5);pod.sun.position.set(podAt[0]+(-9-podAt[0])*up+Math.sin(t*46)*.035*w*(T<1.05?1:0),1.12+Math.sin(k*Math.PI)*.5+up*11+out*9,podAt[1]+(-9-podAt[1])*up);pod.sun.scale.setScalar((1+w*.18)*(1+up*4.6));pod.sun.rotation.set(-.55*up,Q+up*Math.PI*2,0);pod.rays.rotation.z=t*.8;pod.halo.material.opacity=.35+.4*w-.25*step01(T,3,5);
+  pod.glass.visible=T<1;if(T>=1&&!M.broke){M.broke=true;e.pop(podAt[0],1.2,podAt[1],6,'#ffd977');}pod.lid.position.y=pod.lidY+Math.max(0,T-1)*9;pod.lid.rotation.x=Math.max(0,T-1)*7;pod.lid.visible=T<2.2;pod.mark.scale.setScalar(Math.max(.001,.58*(1-step01(T,.2,.75))));pod.base.scale.y=Math.max(.001,1-step01(T,1.3,1.9));pod.base.visible=T<1.9;pod.pool.material.opacity=.9*(1-step01(T,1,1.7));pod.zz.forEach(o=>{o.visible=false;});}
+ /* the lights go out and the walls sink, so the house is open */
+ M.roots.forEach((o,i)=>{const a=.75+i/M.roots.length*.5;o.visible=T<a||(T<a+.2&&Math.sin(T*70+i)>0);});M.neon.forEach((o,i)=>{const a=1.3+(i%6)*.15;o.visible=T<a||(T<a+.25&&Math.sin(T*60+i*2)>0);});[[wallL,1-step01(T,1.15,2)],[wallB,1-step01(T,1.3,2.15)]].forEach(([o,k])=>{o.visible=k>.004;o.scale.y=Math.max(.001,k);o.position.y=-.3+2.3*k;});
+ {const k=1-step01((r-far(.3,.3))/5,0,1);rug.forEach(o=>{o.visible=k>.02;o.scale.set(Math.max(.01,k),1,Math.max(.01,k));});}
+ if(parts.rain){parts.rain.visible=T<1.6;parts.rain.material.opacity=.28*(1-step01(T,.7,1.6));}
+ /* the booths fly back to their places, and build their roofs on the way */
+ Object.keys(isle).forEach((id,i)=>{const h=1.95+i*.2,k=Math.max(0,Math.min(1,(T-h)/2.05)),w=1-step01(k,.05,.88);between(id,w,Math.sin(Math.min(1,k*1.03)*Math.PI)*2.8);extra[id].visible=k>.35;if(k<1)front2[id].M.value.set(0,-1,-1.2+10.5*step01(k,.35,.95));else front2[id].M.value.set(0,0,1e3);
+  if(k>.42&&!M.worn.has(id)){M.worn.add(id);wear(spots[id],day);signs[room.S.findIndex(q=>q.id===id)].draw();if(id==='experience')glowing.forEach((m,j)=>m.emissive.setHex(day.glow[j]));const [cxx,czz,wx,wz]=isle[id];e.pop(((wx+wz)*SQ+cxx)/2,3.6,((wz-wx)*SQ+czz)/2,5,'#ffe08a');}});
+ if(!M.worn.has('projects')&&r>far(.3,.3)){M.worn.add('projects');wear(room.table,day);signs[room.S.findIndex(q=>q.id==='projects')].draw();e.pop(.3,1.2,.3,3.6,'#ffe08a');}
+ if(!M.worn.has('bean')&&r>far(5.3,.2)){M.worn.add('bean');wear(bean,day);e.pop(5.3,.5,.2,1.8,'#ff9d7a');}
+ /* the towers go back into the deep, six of them shrink into the town houses */
+ M.tower.position.y=-13.35-step01(T,1.7,3.6)*32;
+ parts.tops.forEach(([x,z,top],i)=>{const h=parts.homes.get(i),d=far(x,z);if(h){const j=(i*7%6)*.08,k=1-step01(T,3+j,4.8+j),w=(1.25+(3.3-1.25)*k)/3.3,H=h[2]*(1-k)+26*k;mx.compose(mp.set(h[0]+(x-h[0])*k,(-.5+(top-26+.5)*k)+H/2,h[1]+(z-h[1])*k),mq.setFromAxisAngle(Y1,Q*(1-k)),k<.004?ms.setScalar(.0001):ms.set(w,H/26,w));}else mx.makeTranslation(x,top-13-soften((r-d+2)/(8+d*.3))*40,z);parts.city.setMatrixAt(i,mx);});parts.city.instanceMatrix.needsUpdate=true;
+ {const k=step01(T,3.9,5.1);parts.town.visible=k>0;parts.town.scale.y=2.2-1.2*k;front2.town.M.value.set(0,-1,-2+8.5*k);if(T>4.1&&(M.lit||0)<6&&T>4.1+(M.lit||0)*.12){const h=[...parts.homes.values()][M.lit=M.lit||0];M.lit++;e.pop(h[0],1.2,h[1],4,'#ffd977');}}
+ /* the flying cars find their lane on the bridge again */
+ parts.fly.forEach((c,i)=>{const g=parts.road[i],h=2.5+i*.13;if(!g){c.p.scale.setScalar(Math.max(.001,1-step01(T,2.2,2.9)));return;}if(T<h)return;let a=M.cars[i];if(!a)a=M.cars[i]={t:0,from:c.p.position.clone(),was:c.p.position.clone(),y:c.p.rotation.y,side:i%2?1:-1};if(a.done)return;a.t+=dt;const k=Math.min(1,a.t/2.7),w=step01(k,0,.93);g.getWorldPosition(mp);mp.y+=.05;c.p.position.copy(a.from).lerp(mp,w);c.p.position.y+=Math.sin(k*Math.PI)*6;c.p.position.x+=Math.sin(k*Math.PI)*a.side*3;c.p.scale.setScalar(1+Math.sin(Math.min(1,k+.05)*Math.PI)*1.7-.35*step01(k,.8,1));was2.copy(c.p.position).sub(a.was);if(was2.lengthSq()>1e-6){const y=Math.atan2(was2.x,was2.z);a.y+=Math.atan2(Math.sin(y-a.y),Math.cos(y-a.y))*Math.min(1,dt*7);}c.p.rotation.y=a.y;c.p.rotation.z=Math.sin(k*Math.PI)*a.side*.3;a.was.copy(c.p.position);
+  const b=e.trail[i];b.visible=k>.04&&k<.96;b.position.copy(c.p.position);b.rotation.y=a.y;b.scale.set(1,1,.2+Math.sin(k*Math.PI)*5);if(k===1){a.done=true;c.p.visible=false;g.visible=true;e.pop(mp.x,mp.y+.3,mp.z,2.4,'#ffe08a');}});
+ /* the robots float out and are pets again */
+ bots.forEach((b,i)=>{const h=2.2+i*.18,q=pets[i];if(T<h||!q)return;let a=M.bots[i];if(!a)a=M.bots[i]={t:0,x:b.x,z:b.z,yaw:b.yaw};if(a.done)return;a.t+=dt;const k=Math.min(1,a.t/2.1),w=step01(k,.05,.95),x=(q.u+q.v)*SQ,z=(q.v-q.u)*SQ;b.x=a.x+(x-a.x)*w;b.z=a.z+(z-a.z)*w;b.yaw=a.yaw+Math.atan2(Math.sin(q.yaw+Q-a.yaw),Math.cos(q.yaw+Q-a.yaw))*w;b.sp=Math.sin(k*Math.PI)*1.6;b.g.position.y=Math.sin(k*Math.PI)*1.8;b.g.scale.setScalar(.92*(1+Math.sin(k*Math.PI)*.35));if(k===1){a.done=true;b.g.visible=false;q.g.visible=true;e.pop(x,.6,z,2,'#fff0b0');}});botPose(t,dt);
+ /* the visitor hangs on a beach umbrella and sails down to the grass */
+ {const up=step01(T,1.15,2.1),go=step01(T,2.1,5.5),dn=step01(T,5.2,6.6),open=over(step01(T,1,1.45)),y=(up*2.1+Math.sin(t*2)*.12*up+Math.sin(go*Math.PI)*1)*(1-dn);M.float=up*(1-step01(T,6.2,6.7));P.position.set(M.from.x+(dayLand[0]-M.from.x)*go,y,M.from.z+(dayLand[1]-M.from.z)*go);P.rotation.y=M.turn+Math.atan2(Math.sin(Q-M.turn),Math.cos(Q-M.turn))*up+step01(T,3,4.3)*Math.PI*4;
+  if(T>3.65&&!M.worn.has('me')){M.worn.add('me');heroes[nightHero].g.visible=false;heroes[dayHero].g.visible=true;e.pop(P.position.x,y+.75,P.position.z,3,'#ffffff');}
+  const f=Math.max(0,T-6.5);brolly.visible=open>0&&f<.95;brolly.position.set(.27+f*.6,1.12+f*f*7,.04);brolly.rotation.set(0,0,Math.sin(t*2)*.09*up-f*.5);brolly.children.forEach(o=>{if(o.userData.cloth)o.scale.set(Math.max(.05,open),1,Math.max(.05,open));});
+  room.ride.at.set(P.position.x*(1-up*.7),0,P.position.z*(1-up*.7));const wideOut=innerWidth<innerHeight*.8?2.75:1.86,look=step01(T,2,3.2)*(1-step01(T,5,6.2));room.setZoom(T<1.1?1.1:wideOut);room.pan=(room.pan||new THREE.Vector3()).set(.3*look,0,-4.4*look);last.copy(P.position);}
+ if(T>3.2&&!M.ui){M.ui=true;window.swapLook(true);document.body.classList.remove('cy');}
+ rings.forEach((o,i)=>{const h=toIsle2(i);o.position.x=h[0];o.position.z=h[1];o.visible=T>5.9+i*.09;o.material.color.set(been(o)?'#3ec6b8':'#ff8a3d');});nightDraw();if(T>=ENDBACK||!inRoom())endMorph();};
+const toIsle2=i=>{const s=room.S[i];return isle[s.id]?toIsle(s.id,...homes[i]):homes[i];};
+/* the sun and moon button in the room starts the same change */
+window.warpLook=()=>{if(calm||!inRoom()||!bod.parent)return false;if(morph)return true;if(dark)startBack();else{const p=bod.parent.position;startMorph(p.x,p.z,false);}return true;};
 room.act=limit=>{if(!inRoom()||morph)return null;if(room.ride)return room.ride.kind==='picnic'?{id:'leave',label:'Leave the <b>picnic</b>',run:room.ride.off}:{id:'off',label:'Get off the <b>swing</b>',run:room.ride.off};
  const p=bod.parent.position,u=(p.x-p.z)*SQ,v=(p.x+p.z)*SQ,all=[];
  if(!dark){const e=Math.hypot((u+4.4)/2.8,(v-6.2)/1.65);if(e<1.75)all.push({id:'lake',odd:true,d:.3+Math.max(0,e-1)*.8+(v<5.2?1.2:0),label:'<small>This suspicious lake will take you to ???</small>Touch the <b>water</b>',run:()=>startMorph(...lakeAt,true)});}
- else if(!calm)bots.filter(q=>!q.happy).forEach(q=>{const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<1.9)all.push({id:q.name+q.k,d,label:`Pet the <b>${q.name}</b>`,run:()=>petBot(q)});});
+ else{const d=Math.hypot(p.x-podAt[0],p.z-podAt[1]);if(d<2)all.push({id:'pod',odd:true,d:Math.max(.2,d-.9),label:'<small>Something warm is sleeping inside this ???</small>Wake it <b>up</b>',run:startBack});}
+ if(dark&&!calm)bots.filter(q=>!q.happy).forEach(q=>{const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<1.9)all.push({id:q.name+q.k,d,label:`Pet the <b>${q.name}</b>`,run:()=>petBot(q)});});
  if(!dark&&!calm&&seatTwo){pets.filter(q=>(q.near||Math.hypot(q.u-u,q.v-v)<1.6)&&!q.happy).forEach(q=>{const d=Math.hypot(q.u-u,q.v-v);if(d<2.3)all.push({id:q.name,d,label:`Pet the <b>${q.name}</b>`,run:()=>petIt(q)});});
   const s=Math.hypot(seatAt[0]-u,seatAt[1]-v);if(s<2.3)all.push({id:'swing',d:s,label:'Ride the <b>swing</b>',run:rideOn});
   const e=Math.hypot(Math.max(0,Math.abs(u-7.9)-2.6),Math.max(0,Math.abs(v-3.7)-1.7));if(e<1)all.push({id:'picnic',d:e+.4,label:'Join the <b>picnic</b>',run:joinIn});}
  all.sort((a,b)=>a.d-b.d);return all[0]&&all[0].d<limit+.6?all[0]:null;};
-const own=new Set([...rings,crew,fx,outside,seaside,cosy,...Object.values(extra)]);
+const own=new Set([...rings,crew,fx,pod.g,brolly,outside,seaside,cosy,...Object.values(extra)]);
 const heroes={},heroSet=new Set();
 const hero=(()=>{
  const std=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
@@ -730,7 +799,7 @@ const eatAlong=(h,p,dt,t)=>{guest.t+=dt;guest.k=Math.min(1,guest.k+dt*2);const s
 const heroMove=(t,dt)=>{const h=heroes[dark?nightHero:dayHero],p=bod.parent.position,d=Math.hypot(p.x-last.x,p.z-last.z);last.copy(p);if(!h)return;steps+=Math.min(d,.5)*3.6;pace+=((d>.002?1:0)-pace)*Math.min(1,(dt||.016)*10);
  const a=Math.sin(steps)*pace;h.legs[0].rotation.x=a*.75;h.legs[1].rotation.x=-a*.75;h.arms[0].rotation.x=-a*.7;h.arms[1].rotation.x=a*.7;
  if(!h.rest)h.rest=h.arms.map(a=>a.rotation.z);h.arms.forEach((q,i)=>{q.rotation.y=0;q.rotation.z=h.rest[i];});h.legs.forEach(q=>{q.rotation.y=q.rotation.z=0;});h.head.rotation.z=0;
- if(morph){const w=heroes[morph.worn.has('me')?nightHero:dayHero],f=morph.float||0;w.arms.forEach((q,i)=>{q.rotation.set(-.35*f+Math.sin(t*2.6+i)*.12*f,0,w===h||w.rest?((i?1:-1)*(1.15*f+.16)):0);});w.legs.forEach((q,i)=>{q.rotation.set((i?-.35:.3)*f+Math.sin(t*3+i*2)*.14*f,0,0);});w.head.rotation.set(-.12*f,Math.sin(t*1.3)*.25,0);pace=0;return;}
+ if(morph){const w=heroes[morph.worn.has('me')!==!!morph.back?nightHero:dayHero],f=morph.float||0;w.arms.forEach((q,i)=>{q.rotation.set(-.35*f+Math.sin(t*2.6+i)*.12*f,0,w===h||w.rest?((i?1:-1)*(1.15*f+.16)):0);});w.legs.forEach((q,i)=>{q.rotation.set((i?-.35:.3)*f+Math.sin(t*3+i*2)*.14*f,0,0);});w.head.rotation.set(-.12*f,Math.sin(t*1.3)*.25,0);if(morph.back)w.arms[1].rotation.set(-3.02*f,0,.16*(1-f));pace=0;return;}
  if(guest.on&&!dark){eatAlong(h,p,dt||.016,t);pace=0;last.copy(p);return;}
  if(seatTwo&&!dark){const r=room.ride&&room.ride.kind==='swing'?room.ride:null;swing.push+=((r?1:0)-swing.push)*Math.min(1,(dt||.016)*(r?.55:1.1));swing.at+=(dt||.016)*2;const w=Math.sin(swing.at)*(.06+swing.push*.56);seatTwo.rotation.x=w;
   if(r){seatTwo.updateWorldMatrix(true,false);seatTwo.getWorldPosition(seatPos);seatTwo.parent.getWorldQuaternion(seatQ);const y=2*Math.atan2(seatQ.y,seatQ.w);hang.set(0,-2.31,0).applyAxisAngle(X1,w).applyAxisAngle(Y1,y);p.copy(seatPos).add(hang);bod.parent.rotation.y=y;bod.rotation.x=w;last.copy(p);const k=Math.cos(swing.at)*swing.push;h.legs.forEach(l=>{l.rotation.x=-1.3-k*.4;});h.arms.forEach((q,i)=>{q.rotation.set(-2.5,0,(i?1:-1)*.3);});h.head.rotation.set(-w*.35,0,0);pace=0;return;}}
@@ -755,11 +824,11 @@ window.setLook=on=>{
  if(room.ride)room.ride.off();
  const visited=rings.map(been),from=dark?night:day;
  dark=on;
- if(on){if(night)show(night,from);else{show(base,from);nightDraw=cyber();join(outside);makeBots();night=snap();}}
+ if(on){if(night)show(night,from);else{show(base,from);nightDraw=cyber();join(outside);makeBots();makePod();night=snap();}}
  else if(day)show(day,from);else{show(base,from);daytime();day=snap();}
  if(on)seaside.visible=false;else{outside.visible=false;scene.fog=haze;}
  {const h=hero(on?nightHero:dayHero);bod.children.forEach(o=>{if(heroSet.has(o))o.visible=o===h.g;else if(o.isMesh)o.visible=false;});}
- cosy.visible=!on;crew.visible=on;sunAt(on);settle(!on);
+ cosy.visible=!on;crew.visible=pod.g.visible=on;sunAt(on);settle(!on);
  room.seen=seen();
  rings.forEach((r,i)=>r.material.color.set(visited[i]?seen():on?edge[room.S[i].id]:'#ff8a3d'));
  document.body.classList.toggle('cy',on);
@@ -769,10 +838,9 @@ window.setLook=on=>{
 };
 room.draw=(t,dt)=>{
  signs.forEach(s=>s.tick());heroMove(t,dt);
- if(morph)morphMove(t,dt||.016);
- else if(dark){outside.visible=inRoom();ticks.forEach(f=>f(t,dt));if(!calm)botMove(t,dt||.016);nightDraw();}
+ if(morph)(morph.back?backMove:morphMove)(t,dt||.016);
+ else if(dark){outside.visible=inRoom();ticks.forEach(f=>f(t,dt));if(!calm){botMove(t,dt||.016);podPose(t);}nightDraw();if(inRoom())prepare(dt||.016);}
  else{seaside.visible=inRoom();mini.visible=!seaside.visible;if(!calm){if(seaside.visible)dayTicks.forEach(f=>f(t));lawnTicks.forEach(f=>f(t));}const d=cam.position.length();haze.near=d+16;haze.far=d+78;R.render(scene,cam);prepare(dt||.016);}
- if(grab){const f=grab;grab=null;f();}
 };
 setLook(!document.documentElement.classList.contains('light'));
 [700,1800,4000].forEach(n=>setTimeout(drawSigns,n));
